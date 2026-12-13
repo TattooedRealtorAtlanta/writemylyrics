@@ -133,10 +133,13 @@ nav{padding:0 40px;height:64px;display:flex;align-items:center;justify-content:s
 <div id="dashboard">
   <div class="dash-header">
     <h1>Dashboard <span>↗</span></h1>
+    <div style="display:flex;gap:8px">
+    <button class="refresh-btn" onclick="adminSignOut()">Sign out</button>
     <button class="refresh-btn" onclick="loadDashboard()">
       <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
       Refresh
     </button>
+    </div>
   </div>
 
   <div id="dashError" class="dash-error" style="display:none"></div>
@@ -189,7 +192,18 @@ nav{padding:0 40px;height:64px;display:flex;align-items:center;justify-content:s
 const SUPABASE_URL   = 'https://vlxjmkojunrmpomhuxyg.supabase.co';
 const SUPABASE_ANON  = 'sb_publishable_5XqQ-CLL9ggr62obfkAdwA_IWFMVLr1';
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+// The admin page keeps its own sign-in, separate from the main app's, and in
+// sessionStorage, so it always asks for the password on a new visit or tab and
+// forgets it when the tab closes. Being signed in to the app is not enough.
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON, {
+  auth: {
+    storageKey: 'wml-admin-auth',
+    storage: window.sessionStorage,
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: false
+  }
+});
 
 // ── AUTH GATE ────────────────────────────────────────────────────────────────
 // Real Supabase sign-in. The admin_* database functions refuse anyone who is
@@ -215,6 +229,11 @@ async function checkPassword() {
   });
 });
 
+async function adminSignOut() {
+  await sb.auth.signOut();
+  window.location.reload();
+}
+
 function showDashboard() {
   document.getElementById('gate').style.display = 'none';
   document.getElementById('dashboard').style.display = 'block';
@@ -235,6 +254,14 @@ async function loadDashboard() {
   ]);
 
   if (statsRes.error) {
+    if (/not authorized/i.test(statsRes.error.message)) {
+      // Signed in, but not as an admin account: back to the sign-in screen.
+      await sb.auth.signOut();
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('gate').style.display = '';
+      document.getElementById('gateError').textContent = 'That account does not have admin access.';
+      return;
+    }
     showError('Failed to load stats: ' + statsRes.error.message + '. Make sure supabase-admin.sql has been run.');
     return;
   }
