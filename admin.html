@@ -121,7 +121,8 @@ nav{padding:0 40px;height:64px;display:flex;align-items:center;justify-content:s
 <div id="gate">
   <div class="gate-box">
     <h2>Admin <span style="color:var(--gold)">Access</span></h2>
-    <p>Enter the admin password to view dashboard data.</p>
+    <p>Sign in with your WriteMyLyrics admin account.</p>
+    <input class="gate-input" type="email" id="emailInput" placeholder="Email" autocomplete="username" style="margin-bottom:10px">
     <input class="gate-input" type="password" id="pwInput" placeholder="Password" autocomplete="current-password">
     <button class="gate-btn" onclick="checkPassword()">Unlock Dashboard</button>
     <div class="gate-error" id="gateError"></div>
@@ -185,28 +186,33 @@ nav{padding:0 40px;height:64px;display:flex;align-items:center;justify-content:s
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-const ADMIN_PASSWORD = 'WML2024admin';
 const SUPABASE_URL   = 'https://vlxjmkojunrmpomhuxyg.supabase.co';
 const SUPABASE_ANON  = 'sb_publishable_5XqQ-CLL9ggr62obfkAdwA_IWFMVLr1';
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 
 // ── AUTH GATE ────────────────────────────────────────────────────────────────
-function checkPassword() {
-  const val = document.getElementById('pwInput').value;
-  if (val === ADMIN_PASSWORD) {
-    sessionStorage.setItem('wml_admin', '1');
-    showDashboard();
-  } else {
-    document.getElementById('gateError').textContent = 'Incorrect password.';
+// Real Supabase sign-in. The admin_* database functions refuse anyone who is
+// not signed in as an admin account, so this page holds no secret.
+async function checkPassword() {
+  const email = document.getElementById('emailInput').value.trim();
+  const password = document.getElementById('pwInput').value;
+  const errEl = document.getElementById('gateError');
+  errEl.textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    errEl.textContent = 'Sign-in failed: ' + error.message;
     document.getElementById('pwInput').value = '';
-    document.getElementById('pwInput').focus();
+    return;
   }
+  showDashboard();
 }
 
-document.getElementById('pwInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') checkPassword();
-  document.getElementById('gateError').textContent = '';
+['emailInput', 'pwInput'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkPassword();
+    document.getElementById('gateError').textContent = '';
+  });
 });
 
 function showDashboard() {
@@ -215,8 +221,8 @@ function showDashboard() {
   loadDashboard();
 }
 
-// Auto-unlock if already authenticated this session
-if (sessionStorage.getItem('wml_admin') === '1') showDashboard();
+// Auto-unlock if a Supabase session already exists
+sb.auth.getSession().then(({ data }) => { if (data?.session) showDashboard(); });
 
 // ── DATA LOADING ─────────────────────────────────────────────────────────────
 async function loadDashboard() {

@@ -57,10 +57,18 @@ module.exports = async function handler(req, res) {
         const sub = event.data.object;
         const priceId = sub.items?.data?.[0]?.price?.id;
         const newPlan = PLAN_FROM_PRICE[priceId];
-        if (newPlan && sub.status === 'active') {
+        if (newPlan && ['active', 'trialing'].includes(sub.status)) {
           await supabase
             .from('profiles')
             .update({ plan: newPlan })
+            .eq('stripe_subscription_id', sub.id);
+        } else if (['unpaid', 'canceled', 'incomplete_expired'].includes(sub.status)) {
+          // Renewal failed and Stripe gave up retrying: stop giving Pro away.
+          // past_due is left alone on purpose so a card that is retried and
+          // succeeds doesn't bounce the customer to Free in between.
+          await supabase
+            .from('profiles')
+            .update({ plan: 'free' })
             .eq('stripe_subscription_id', sub.id);
         }
         break;

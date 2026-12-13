@@ -3123,11 +3123,18 @@ async function startCheckout(plan) {
   }
   toast('Redirecting to checkout...');
   try {
-    const { url } = await authFetch('/api/checkout', {
+    const res = await authFetch('/api/checkout', {
       method: 'POST',
       body: JSON.stringify({ plan })
     });
-    window.location.href = url;
+    if (res.alreadySubscribed) {
+      // The server found an existing subscription and fixed the account
+      // instead of charging again.
+      toast('You already have Pro. Refreshing your account...');
+      setTimeout(() => window.location.reload(), 1200);
+      return;
+    }
+    window.location.href = res.url;
   } catch (e) {
     toast('Checkout error: ' + e.message);
   }
@@ -3612,7 +3619,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Check for Stripe redirect
   const params = new URLSearchParams(window.location.search);
-  if (params.get('checkout') === 'success') {
+  const justPaid = params.get('checkout') === 'success';
+  if (justPaid) {
     // The only revenue signal this portfolio has. value and currency come
     // from Stripe via the success URL, and transaction_id is the real
     // checkout session id so GA4 can dedupe. The replaceState below strips
@@ -3638,6 +3646,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (session?.user) {
     try {
       await loadProfile(session.user, session.access_token);
+      // Stripe's webhook can land a few seconds after the redirect back here.
+      // Until it does the account still reads Free, and a customer who sees
+      // that may pay twice. Poll briefly and refresh once the upgrade lands.
+      if (justPaid && APP.plan === 'free') {
+        for (let i = 0; i < 8; i++) {
+          await new Promise(r => setTimeout(r, 2000));
+          try {
+            const p = await authFetch('/api/user', {}, session.access_token);
+            if (p.plan && p.plan !== 'free') {
+              await loadProfile(session.user, session.access_token);
+              break;
+            }
+          } catch {}
+        }
+      }
       if (startOnGallery) showGallery();
       else if (startOnPricing) showPricing();
     } catch {

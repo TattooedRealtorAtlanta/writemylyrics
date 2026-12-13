@@ -46,6 +46,32 @@ module.exports = async function handler(req, res) {
       .eq('id', user.id);
   }
 
+  // Never sell a second subscription to someone who already has one. If the
+  // webhook was slow or failed, the app can still show Free after a payment,
+  // and the customer pays again (this double-charged our first subscriber on
+  // 2026-12-13). Instead, repair the profile from Stripe and tell the client.
+  try {
+    const existing = await stripe.subscriptions.list({
+      customer: customerId,
+      status: 'all',
+      limit: 10
+    });
+    const live = existing.data.find(s =>
+      ['active', 'trialing', 'past_due'].includes(s.status)
+    );
+    if (live) {
+      await supabase
+        .from('profiles')
+        .update({ plan, stripe_subscription_id: live.id })
+        .eq('id', user.id);
+      return res.status(200).json({ alreadySubscribed: true, plan });
+    }
+  } catch (e) {
+    // If Stripe can't be checked, refuse rather than risk a double charge.
+    console.error('Existing subscription check failed:', e.message);
+    return res.status(503).json({ error: 'Could not verify your subscription. Please try again in a minute.' });
+  }
+
   // Determine origin for redirect URLs
   const origin =
     (req.headers.origin && req.headers.origin !== 'null')
