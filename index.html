@@ -14,6 +14,15 @@
 </script>
 <link rel="canonical" href="https://www.writemylyrics.ai/">
 <meta name="description" content="Write professional song lyrics in seconds with AI. Generate verses, choruses, bridges and complete songs in any genre. Free to start.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WriteMyLyrics">
+<meta property="og:title" content="WriteMyLyrics: write songs that actually sound real">
+<meta property="og:description" content="Tell it what your song is about and get full lyrics, chords and titles in under a minute. Free to start.">
+<meta property="og:url" content="https://www.writemylyrics.ai/">
+<meta property="og:image" content="https://www.writemylyrics.ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Google Analytics 4 — replace G-Y4L6QEENCL with your Measurement ID -->
 <!-- Google Analytics 4 — replace G-Y4L6QEENCL with your Measurement ID -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y4L6QEENCL"></script>
@@ -1325,7 +1334,7 @@ nav.signed-in .nav-studio-link{display:inline-block}
       <div class="mil-callout-icon">🎖️</div>
       <div class="mil-callout-text">
         <div class="mil-callout-hed">Built for veterans.</div>
-        <div class="mil-callout-sub">Military/Patriotic genre available — perfect for retirement ceremonies, unit songs, and sendoffs. Write something that actually means something.</div>
+        <div class="mil-callout-sub">The Military/Patriotic genre is free for everyone. Use it for retirement ceremonies, unit songs, and sendoffs. Write something that actually means something.</div>
       </div>
     </div>
   </div>
@@ -1341,7 +1350,7 @@ nav.signed-in .nav-studio-link{display:inline-block}
         <div class="price-period">forever</div>
         <ul class="price-features">
           <li>3 songs per month</li>
-          <li>4 starter genres — Country, Pop, Rock, Hip Hop</li>
+          <li>5 genres — Country, Pop, Rock, Hip Hop, Military</li>
           <li>Chord progressions</li>
           <li>Song title suggestions</li>
           <li>TikTok hook generator</li>
@@ -1389,7 +1398,7 @@ nav.signed-in .nav-studio-link{display:inline-block}
 
   <footer>
     <div class="foot-logo">Write<span>My</span>Lyrics</div>
-    <div class="foot-copy">© 2026 WriteMyLyrics. All rights reserved.</div>
+    <div class="foot-copy">© 2027 WriteMyLyrics. All rights reserved.</div>
     <div style="font-size:13px;color:var(--text2)">
       <a href="/privacy" style="color:var(--text2);text-decoration:none;margin-right:16px" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text2)'">Privacy Policy</a>
       <a href="/terms" style="color:var(--text2);text-decoration:none" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text2)'">Terms of Service</a>
@@ -1492,7 +1501,7 @@ nav.signed-in .nav-studio-link{display:inline-block}
         <div class="price-period">forever</div>
         <ul class="price-features">
           <li>3 songs per month</li>
-          <li>4 starter genres — Country, Pop, Rock, Hip Hop</li>
+          <li>5 genres — Country, Pop, Rock, Hip Hop, Military</li>
           <li>Chord progressions</li>
           <li>Song title suggestions</li>
           <li>TikTok hook generator</li>
@@ -1547,7 +1556,7 @@ nav.signed-in .nav-studio-link{display:inline-block}
   <div class="gallery-inner">
 
     <!-- Leaderboards -->
-    <div class="gallery-boards">
+    <div class="gallery-boards" id="galleryBoards" style="display:none">
       <div class="board-card">
         <div class="board-head">
           <span class="board-icon">⚡</span>
@@ -2665,7 +2674,9 @@ async function loadGallery(reset) {
 
     if (reset) {
       GALLERY.weeklyTop10 = data.weekly_top10 || [];
-      GALLERY.hallOfFame  = data.hall_of_fame || [];
+      GALLERY.hallOfFame  = (data.hall_of_fame || []).filter(s => s.vote_count > 0);
+      // No rankings until somebody has voted
+      document.getElementById('galleryBoards').style.display = GALLERY.hallOfFame.length ? '' : 'none';
       GALLERY.userVotes   = new Set(data.user_votes || []);
       renderBoardList(document.getElementById('weeklyTop10List'), GALLERY.weeklyTop10, true);
       renderBoardList(document.getElementById('hofList'), GALLERY.hallOfFame, false);
@@ -2726,7 +2737,7 @@ function renderBoardList(el, items, weeklyMode) {
 
 function glyricsPreview(lyrics) {
   if (!lyrics) return '';
-  const lines = lyrics.split('\n').filter(l => {
+  const lines = lyrics.replace(/\*+/g, '').split('\n').filter(l => {
     const t = l.trim();
     return t && !/^(VERSE|CHORUS|BRIDGE|PRE-CHORUS|INTRO|OUTRO|HOOK|BREAK|TAG|REFRAIN)/i.test(t);
   });
@@ -3270,7 +3281,7 @@ async function enterApp(profile) {
   showView('studio');
   initQuickRefine();
   // Apply saved studio defaults after DOM is ready
-  requestAnimationFrame(() => { applyStudioDefaults(profile); applyPlanUI(); if (APP._openSettings) { APP._openSettings = false; openSettings(); } else maybeShowWizardOrFork(); });
+  requestAnimationFrame(() => { applyStudioDefaults(profile); applyPlanUI(); if (APP._openSettings) { APP._openSettings = false; openSettings(); } else if (APP._start) startRetirementSong(); else maybeShowWizardOrFork(); });
 }
 
 function setNavLoggedIn(plan) {
@@ -3941,6 +3952,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const justPaid = params.get('checkout') === 'success';
   const justTrial = justPaid && params.get('trial') === '1';
   APP._openSettings = params.get('manage') === '1'; // link in the trial emails
+  // Sign In and Start Free on the other pages
+  const authTab = ['signin', 'signup'].find(t => t === params.get('auth'));
+  if (authTab) window.history.replaceState({}, '', '/');
+  // From /retirement-song: remembered through signup, then the studio opens ready
+  if (params.get('start') === 'retirement') {
+    APP._start = 'retirement';
+    window.history.replaceState({}, '', '/');
+  }
   if (APP._openSettings) window.history.replaceState({}, '', '/');
   applyTrialCopy();
   if (justPaid) {
@@ -4011,6 +4030,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       showPricing();
     } else if (APP._openSettings) {
       showAuthTab('signin');
+    } else if (authTab) {
+      showAuthTab(authTab);
+    } else if (APP._start) {
+      showAuthTab('signup');
+      document.getElementById('authSubText').textContent = 'Create a free account to write your retirement song';
     } else {
       showPage('landing');
       switchTab('signin');

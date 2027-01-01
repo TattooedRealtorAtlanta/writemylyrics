@@ -457,6 +457,18 @@ function updateChordDisplay() {
   });
 }
 
+// Arriving from /retirement-song: the form is started for them.
+function startRetirementSong() {
+  APP._start = null;
+  const topic = document.getElementById('topic');
+  setStudioMode('simple');
+  topic.value = 'A retirement song for ';
+  document.getElementById('detail').placeholder = 'Something only their coworkers would know. What they always said, the old truck, the coffee mug.';
+  topic.focus();
+  topic.setSelectionRange(topic.value.length, topic.value.length);
+  toast('Add their name, job and years of service, then pick a genre.');
+}
+
 // ── UI HELPERS ──
 // Phones show either the form or the song. No effect on wider screens.
 function setMobileSong(on) {
@@ -577,31 +589,55 @@ function toggleShareDropdown(e) {
 }
 
 
-function copyShareLink() {
+// Only published songs have a public page. Without this, people were sending
+// links that opened to "Song not found".
+async function ensurePublished() {
+  const id = APP.currentSongId;
+  const cached = APP.songs.find(s => s.id === id);
+  if (cached?.published) return true;
+  const live = await fetch(`/api/songs?id=${encodeURIComponent(id)}`).catch(() => null);
+  if (live?.ok) return true;
+  if (!confirm('This song is private right now. Sharing it makes it public: anyone with the link can read it, and it shows in the Song Gallery with your name.\n\nPublish it and get the link?')) return false;
+  try {
+    await authFetch('/api/songs', { method: 'PATCH', body: JSON.stringify({ id, published: true }) });
+    if (cached) cached.published = true;
+    return true;
+  } catch (e) {
+    toast('Could not publish: ' + e.message);
+    return false;
+  }
+}
+
+async function copyShareLink() {
   closeShareDropdown();
   if (!APP.currentSongId) { toast('No song loaded.'); return; }
-  const url = `https://writemylyrics.ai/song/${APP.currentSongId}`;
+  const url = `https://www.writemylyrics.ai/song/${APP.currentSongId}`;
+  if (!await ensurePublished()) return;
   navigator.clipboard.writeText(url).then(() => {
     const label = document.getElementById('copyShareLinkLabel');
     if (label) { label.textContent = 'Copied! ✓'; setTimeout(() => { label.textContent = 'Copy Link'; }, 2000); }
     toast('Link copied!');
-  }).catch(() => toast('Could not copy — check browser permissions.'));
+  }).catch(() => window.prompt('Copy this link:', url));
 }
 
-function shareOnX() {
+async function shareOnX() {
   closeShareDropdown();
   if (!APP.currentSongId) { toast('No song loaded.'); return; }
   const title = document.getElementById('rpLabel')?.textContent?.trim() || 'my song';
   const genre = APP.genre || 'original';
-  const url = `https://writemylyrics.ai/song/${APP.currentSongId}`;
+  const url = `https://www.writemylyrics.ai/song/${APP.currentSongId}`;
+  if (!await ensurePublished()) return;
   const text = `Just wrote this song with AI 🎵 "${title}" — ${genre} / Try it free → ${url} #WriteMyLyrics #AIMusic`;
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  const tweet = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+  const w = window.open(tweet, '_blank');
+  if (w) w.opener = null;
+  else window.location.href = tweet; // pop-up blocked
 }
 
 
 
 // Genres a free account may write in. Must match FREE_GENRES in api/_lib/supabase.js.
-const FREE_GENRES = ['Country', 'Pop', 'Rock', 'Rap / Hip Hop'];
+const FREE_GENRES = ['Country', 'Pop', 'Rock', 'Rap / Hip Hop', 'Military / Patriotic'];
 
 // Apply locked/unlocked visual state to plan-gated UI elements
 function applyPlanUI() {

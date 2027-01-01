@@ -1,7 +1,8 @@
 {
   "version": 2,
   "functions": {
-    "api/generate.js": { "maxDuration": 60 }
+    "api/generate.js": { "maxDuration": 60 },
+    "api/songs.js": { "includeFiles": "song.html" }
   },
   "crons": [
     {
@@ -24,12 +25,16 @@
       "dest": "/admin.html"
     },
     {
-      "src": "/song/(.*)",
-      "dest": "/song.html"
+      "src": "/song/([^/]+)/?",
+      "dest": "/api/songs.js?share=$1"
     },
     {
       "src": "/sitemap.xml",
       "dest": "/sitemap.xml"
+    },
+    {
+      "src": "/og.png",
+      "dest": "/og.png"
     },
     {
       "src": "/robots.txt",

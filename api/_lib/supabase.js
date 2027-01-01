@@ -23,7 +23,7 @@ const PLAN_LIMITS = { free: 3, pro: Infinity, unlimited: Infinity };
 
 // Genres a free account may write in. Everything else is Pro.
 // Values must match the data-v attributes on #genreGrid in index.html.
-const FREE_GENRES = ['Country', 'Pop', 'Rock', 'Rap / Hip Hop'];
+const FREE_GENRES = ['Country', 'Pop', 'Rock', 'Rap / Hip Hop', 'Military / Patriotic'];
 
 /**
  * Verify a Supabase JWT and return the authenticated user.

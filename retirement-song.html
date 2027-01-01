@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Retirement Song Generator — WriteMyLyrics.ai</title>
 <link rel="canonical" href="https://www.writemylyrics.ai/retirement-song">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WriteMyLyrics">
+<meta property="og:title" content="Write a retirement song for someone who earned it">
+<meta property="og:description" content="Their name, their job, their stories. Get full lyrics in under a minute. Free to try.">
+<meta property="og:url" content="https://www.writemylyrics.ai/retirement-song">
+<meta property="og:image" content="https://www.writemylyrics.ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Analytics: GA4 + Microsoft Clarity -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y4L6QEENCL"></script>
 <script>
@@ -144,6 +153,13 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
 @media(max-width:440px){
   .occasions-grid{grid-template-columns:1fr 1fr}
 }
+/* Phones: keep Sign In and Start Free on screen */
+@media(max-width:600px){
+  body>nav{padding:0 14px}
+  body>nav .nav-center{display:none}
+  body>nav .nav-right{margin-left:auto;gap:4px}
+  body>nav .nav-right a{white-space:nowrap}
+}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -157,8 +173,8 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
     <a href="/how-to" class="nav-center-link">How-To</a>
   </div>
   <div class="nav-right">
-    <a href="/" class="nav-link-btn">Sign In</a>
-    <a href="/" class="nav-cta">Start Free</a>
+    <a href="/?auth=signin" class="nav-link-btn">Sign In</a>
+    <a href="/?auth=signup" class="nav-cta">Start Free</a>
   </div>
 </nav>
 
@@ -168,8 +184,8 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
   <section class="hero">
     <div class="hero-eyebrow">Retirement Gift Idea</div>
     <h1 class="hero-h">Write the perfect retirement song —<br><em>in minutes.</em></h1>
-    <p class="hero-sub">They gave 30 years. Give them something they'll never forget. A custom song written just for them — their name, their story, their career.</p>
-    <a href="/" class="hero-cta">Write a retirement song</a>
+    <p class="hero-sub">They gave 30 years. Give them something they'll never forget. Custom lyrics written just for them: their name, their story, their career.</p>
+    <a href="/?start=retirement" class="hero-cta">Write a retirement song</a>
     <p class="hero-sub-note">Free to try · No credit card required</p>
   </section>
 
@@ -177,9 +193,9 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
   <section class="section">
     <div class="section-inner">
       <div class="section-label">Why a song?</div>
-      <h2 class="section-h">The only gift that tells<br>their <em>actual story.</em></h2>
+      <h2 class="section-h">A gift that tells<br>their <em>actual story.</em></h2>
       <div class="why-block">
-        <p>A card gets tossed. A gift card gets spent. A song gets played at the party, sent to family, and saved forever. It's the only retirement gift that tells their actual story.</p>
+        <p>A card gets tossed. A gift card gets spent. A song tells their actual story. Read it as a toast, sing it, frame it, or paste the lyrics into Suno to turn them into a finished track with music.</p>
       </div>
     </div>
   </section>
@@ -188,29 +204,29 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
   <section class="section">
     <div class="section-inner">
       <div class="section-label">Compare your options</div>
-      <h2 class="section-h">A fraction of the cost.<br><em>None of the wait.</em></h2>
+      <h2 class="section-h">Write it yourself.<br><em>Have it today.</em></h2>
       <div class="compare-grid">
         <div class="compare-card">
-          <div class="compare-label">Etsy / Fiverr</div>
-          <div class="compare-price">$14–$34 <span>per song</span></div>
+          <div class="compare-label">Ordering one from someone else</div>
+          <div class="compare-price">Pay <span>per song</span></div>
           <div class="compare-items">
             <div class="compare-item">
               <div class="ci-icon bad">✕</div>
-              <span>Wait 1–3 days for delivery</span>
+              <span>Wait for it to be written</span>
             </div>
             <div class="compare-item">
               <div class="ci-icon bad">✕</div>
-              <span>One song — no revisions included</span>
+              <span>Ask for changes and wait again</span>
             </div>
             <div class="compare-item">
               <div class="ci-icon bad">✕</div>
-              <span>Generic templates, not truly personal</span>
+              <span>Explain their story to a stranger</span>
             </div>
           </div>
         </div>
         <div class="compare-card highlight">
-          <div class="compare-label gold">WriteMyLyrics Pro</div>
-          <div class="compare-price">$15 <span>/ month</span></div>
+          <div class="compare-label gold">WriteMyLyrics</div>
+          <div class="compare-price">Free <span>for 3 songs a month</span></div>
           <div class="compare-items">
             <div class="compare-item">
               <div class="ci-icon good">✓</div>
@@ -218,7 +234,7 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
             </div>
             <div class="compare-item">
               <div class="ci-icon good">✓</div>
-              <span>Unlimited songs — rewrite until it's perfect</span>
+              <span>Try different versions. Pro is $15 a month for unlimited songs</span>
             </div>
             <div class="compare-item">
               <div class="ci-icon good">✓</div>
@@ -279,12 +295,12 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
         <div class="step">
           <div class="step-num">02</div>
           <div class="step-h">Pick a genre and mood</div>
-          <p class="step-p">Funny, heartfelt, or both. Country ballad, classic rock anthem, or a warm R&B send-off — your call.</p>
+          <p class="step-p">Funny, heartfelt, or both. Country ballad, classic rock anthem, or a military send-off. Your call.</p>
         </div>
         <div class="step">
           <div class="step-num">03</div>
           <div class="step-h">Get full lyrics instantly</div>
-          <p class="step-p">Complete song lyrics in under a minute. Refine any section, download the lyrics, and share them at the party.</p>
+          <p class="step-p">Complete song lyrics in under a minute. Download them, read them at the party, or use the Suno export to add music. You'll need a Suno account for that part.</p>
         </div>
       </div>
     </div>
@@ -295,7 +311,7 @@ footer{border-top:1px solid var(--border);padding:32px 40px;display:flex;align-i
     <div class="footer-cta-inner">
       <h2 class="footer-cta-h">Ready to make their retirement<br><em>unforgettable?</em></h2>
       <p class="footer-cta-p">Start free — no credit card required. Write your first retirement song in the next five minutes.</p>
-      <a href="/" class="hero-cta">Try it free</a>
+      <a href="/?start=retirement" class="hero-cta">Try it free</a>
       <p class="footer-note">3 free songs per month · Upgrade to Pro for unlimited</p>
     </div>
   </section>

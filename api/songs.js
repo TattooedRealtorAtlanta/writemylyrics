@@ -3,6 +3,7 @@ if (!globalThis.WebSocket) {
 }
 const { supabase, getUser, getProfile } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
+const { songPage } = require('./_lib/songpage');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -12,6 +13,11 @@ module.exports = async function handler(req, res) {
   // ── Public GET /api/songs?id=xxx — no auth required ─────────────────────
   const url0 = new URL(req.url, `http://${req.headers.host}`);
   const publicId = url0.searchParams.get('id');
+
+  // ── /song/<id> — the public page, with a title and preview for link cards ──
+  const shareId = url0.searchParams.get('share') || url0.pathname.match(/^\/song\/([^/]+)/)?.[1];
+  if (req.method === 'GET' && shareId) return songPage(shareId, res);
+
   if (req.method === 'GET' && publicId && !req.headers.authorization) {
     const { data, error } = await supabase
       .from('gallery_songs')
@@ -86,7 +92,7 @@ module.exports = async function handler(req, res) {
     if (published !== undefined) {
       const profile = await getProfile(user.id, user.email, user.user_metadata?.name);
       if (profile.plan === 'free') {
-        return res.status(403).json({ error: 'Publishing requires Pro or Unlimited plan' });
+        return res.status(403).json({ error: 'Publishing is a Pro feature' });
       }
     }
 
