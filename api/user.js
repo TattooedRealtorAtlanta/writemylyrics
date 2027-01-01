@@ -351,6 +351,7 @@ module.exports = async function handler(req, res) {
       usage: allowance.trial ? allowance.used : usageCount,
       limit: allowance.limit,
       trial_ends_at: allowance.trial ? profile.trial_ends_at : null,
+      plan_ends_at: profile.plan !== 'free' ? profile.plan_ends_at || null : null,
       trial_eligible: profile.plan === 'free' && !profile.trial_used_at,
       reset_at: profile.usage_reset_at || null,
       pro_count: proCount,

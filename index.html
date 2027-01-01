@@ -3248,6 +3248,7 @@ async function loadProfile(user, token) {
     APP.limit = profile.limit;
     APP.resetAt = profile.reset_at || null;
     APP.trialEndsAt = profile.trial_ends_at || null;
+    APP.planEndsAt = profile.plan_ends_at || null;
     applyTrialCopy();
     APP.proCount = profile.pro_count || 0;
     APP.totalSongs = profile.songs_count || 0;
@@ -3315,6 +3316,7 @@ function setNavLoggedIn(plan) {
 function setNavLoggedOut() {
   document.querySelector('nav').classList.remove('signed-in');
   APP.trialEndsAt = null;
+  APP.planEndsAt = null;
   applyTrialCopy();
   document.getElementById('navRight').innerHTML = `
     <div class="lang-selector" id="langSelector">
@@ -3396,7 +3398,10 @@ function applyTrialCopy() {
 
 function showTrialNow() {
   document.getElementById('trialNowBody').textContent =
-    `You've used ${APP.usage} of the ${APP.limit} songs in your trial. Start Pro now for unlimited songs. Your card will be charged $15 today, then $15 every month until you cancel. Or wait, and Pro starts on ${billingDate(APP.trialEndsAt)} unless you cancel first.`;
+    `You've used ${APP.usage} of the ${APP.limit} songs in your trial. Start Pro now for unlimited songs. Your card will be charged $15 today, then $15 every month until you cancel. ` +
+    (APP.planEndsAt
+      ? `You canceled, so if you do nothing your trial ends on ${billingDate(APP.planEndsAt)} and you won't be charged.`
+      : `Or wait, and Pro starts on ${billingDate(APP.trialEndsAt)} unless you cancel first.`);
   document.getElementById('trialNowBg').classList.add('on');
 }
 
@@ -3408,6 +3413,7 @@ async function startProNow() {
     closeModal('trialNowBg');
     toast('You\'re on Pro. Unlimited songs are on.');
     APP.trialEndsAt = null;
+    APP.planEndsAt = null;
     updateUsage();
     setNavLoggedIn(APP.plan);
   } catch (e) {

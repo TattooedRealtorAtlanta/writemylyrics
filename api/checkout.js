@@ -68,7 +68,7 @@ async function startProNow(res, user) {
     // The webhook does this too. Doing it here means no wait for the customer.
     const { error } = await supabase
       .from('profiles')
-      .update({ trial_ends_at: null })
+      .update({ trial_ends_at: null, plan_ends_at: null })
       .eq('id', user.id);
     if (error) console.error('Clearing trial failed, webhook will retry:', error.message);
     return res.status(200).json({ ok: true });

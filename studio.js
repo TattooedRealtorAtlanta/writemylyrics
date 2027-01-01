@@ -818,8 +818,10 @@ function openSettings() {
   if (badge) badge.textContent = APP.trialEndsAt ? 'Pro trial' : (plan === 'pro' || plan === 'unlimited') ? 'Pro' : 'Free';
   const trialNote = document.getElementById('setTrialNote');
   if (trialNote) {
-    trialNote.style.display = APP.trialEndsAt ? 'block' : 'none';
-    if (APP.trialEndsAt) trialNote.textContent = `Trial ends ${billingDate(APP.trialEndsAt)}. $15 a month after that unless you cancel. ${APP.usage} of ${APP.limit} songs used.`;
+    const used = APP.trialEndsAt ? ` ${APP.usage} of ${APP.limit} songs used.` : '';
+    trialNote.style.display = APP.trialEndsAt || APP.planEndsAt ? 'block' : 'none';
+    if (APP.planEndsAt) trialNote.textContent = `Canceled. You have Pro until ${billingDate(APP.planEndsAt)} and you won't be charged again.${used}`;
+    else if (APP.trialEndsAt) trialNote.textContent = `Trial ends ${billingDate(APP.trialEndsAt)}. $15 a month after that unless you cancel.${used}`;
   }
   if (upgradeBtn) {
     if (plan === 'pro' || plan === 'unlimited') {

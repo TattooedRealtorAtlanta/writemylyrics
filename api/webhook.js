@@ -17,6 +17,13 @@ function check({ data, error }, what) {
 
 const toIso = seconds => new Date(seconds * 1000).toISOString();
 
+// The date a canceled subscription stops, or null if it will renew.
+function endsOn(sub) {
+  const at = sub.cancel_at || (sub.cancel_at_period_end &&
+    (sub.trial_end || sub.current_period_end || sub.items?.data?.[0]?.current_period_end));
+  return at ? toIso(at) : null;
+}
+
 function priceOf(sub) {
   const cents = sub.items?.data?.[0]?.price?.unit_amount || 0;
   return `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`;
@@ -116,7 +123,8 @@ module.exports = async function handler(req, res) {
           const update = {
             stripe_subscription_id: sub.id,
             trial_used_at: new Date().toISOString(),
-            trial_ends_at: trialing ? toIso(sub.trial_end) : null
+            trial_ends_at: trialing ? toIso(sub.trial_end) : null,
+            plan_ends_at: endsOn(sub)
           };
           // Still 'incomplete' means payment is pending: link it now, and
           // customer.subscription.updated turns on Pro once it's paid.
@@ -152,7 +160,8 @@ module.exports = async function handler(req, res) {
             .from('profiles')
             .update({
               plan: newPlan,
-              trial_ends_at: sub.status === 'trialing' ? toIso(sub.trial_end) : null
+              trial_ends_at: sub.status === 'trialing' ? toIso(sub.trial_end) : null,
+              plan_ends_at: endsOn(sub)
             })
             .eq('stripe_subscription_id', sub.id), 'Plan update failed');
         } else if (sub.status === 'past_due' && sub.trial_end &&
@@ -169,7 +178,7 @@ module.exports = async function handler(req, res) {
           // succeeds doesn't bounce the customer to Free in between.
           check(await supabase
             .from('profiles')
-            .update({ plan: 'free', trial_ends_at: null })
+            .update({ plan: 'free', trial_ends_at: null, plan_ends_at: null })
             .eq('stripe_subscription_id', sub.id), 'Downgrade failed');
         }
         break;
@@ -180,7 +189,7 @@ module.exports = async function handler(req, res) {
         const sub = event.data.object;
         check(await supabase
           .from('profiles')
-          .update({ plan: 'free', stripe_subscription_id: null, trial_ends_at: null })
+          .update({ plan: 'free', stripe_subscription_id: null, trial_ends_at: null, plan_ends_at: null })
           .eq('stripe_subscription_id', sub.id), 'Downgrade after cancel failed');
         break;
       }
