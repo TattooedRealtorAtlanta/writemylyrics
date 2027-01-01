@@ -10,9 +10,11 @@ const CRAFT = `HOW TO WRITE IT
 - Chorus: build it around one short hook that says the whole idea and would be worth hearing three times. Put it where it gets noticed, first line or last line. Keep the chorus simpler and more direct than the verses. Repeat it word for word unless a small change in the last one pays off.
 - Verse 2 moves the story: time passes, we learn something, or the meaning of the chorus shifts. It must not restate verse 1 in new words.
 - Bridge: a new angle or an admission that hasn't been made yet, not a summary.
-- Make it singable. Matching lines need a similar number of stresses. Put natural word stress on the beat. Use open vowels on notes that get held. Say it out loud: if no one would say it that way, rewrite it.
-- Rhyme serves the line. Near rhyme is fine when the stressed vowel matches (stone/home, glass/back). Words that only share a letter or a last consonant don't count (stone/core, curb/head, view/hush). Never rhyme a word with itself, including inside a longer phrase (o'clock/clock). Never twist word order to reach a rhyme, and never add a phrase that is only there to finish one.
-- Follow the rhyme scheme you were given in every section, the chorus and bridge included.
+- Make it singable. Prefer short lines with room to breathe, and let line lengths vary between verse and chorus. A song where every line is the same long length reads like a greeting card. Matching lines need a similar number of stresses. Put natural word stress on the beat. Use open vowels on notes that get held. Say it out loud: if no one would say it that way, rewrite it.
+- Rhyme serves the line. Near rhyme is fine when the stressed vowel matches (stone/home, glass/back). Words that only share a letter or a last consonant don't count (stone/core, curb/head, view/hush). Never rhyme a word with itself, including inside a longer phrase (o'clock/clock). Never twist word order to reach a rhyme, and never add a phrase, place or fact that is only there to finish one. If a line has to choose between a perfect rhyme and saying something true, it says something true.
+- Follow the rhyme scheme you were given in every section, the chorus and bridge included. If it's mixed or natural, rhyme where it helps and don't fall into couplets all the way through.
+- If the song is about two people, put both of them in the chorus. Keep the best picture of the other person there, not only ideas about the relationship.
+- If the songwriter's own description asks for a pace or feel that differs from the tempo setting, go with the description.
 - Every line has to hold up: it makes sense as a sentence, it could really happen in this setting, and it doesn't contradict the lines around it.
 - The first chorus can't give away something the song hasn't told us yet.
 - If you name somebody, don't use the first name that comes to mind (Danny, Marcus, Jimmy, Tommy, Ray, Maggie, Sarah). Pick one that fits the age, place and family, unless the songwriter gave you the name.
@@ -106,13 +108,15 @@ Here is the draft:
 ${draft}
 </draft>
 
-Work through two checks.
+Work through three checks.
 
-1. Rhyme. Go section by section. Write down the last word of each line, then which lines should rhyme under the brief's scheme, and mark each pair OK or MISS. Say the words out loud: the stressed vowel has to match. Be strict, because this is the most common fault. For a mixed scheme, mark the lines the draft is clearly trying to rhyme. For free verse, write "free verse" and move on.
+1. Sense, and this comes first. Read every line alone and ask what it means and why this person would say it. A line that only sounds good, or brings in a place or fact nobody set up just to reach a rhyme, fails.
 
-2. Everything else. Look for worn-out lines, lines only there for the rhyme, vague feelings where a detail should be, a hook that isn't worth repeating, a second verse that repeats the first, lines that are awkward to sing, lines with words missing, lines that don't mean anything clear, lines that contradict each other or couldn't happen in this setting, a first chorus that gives away a later verse, and anything that breaks the brief.
+2. Rhyme. Go section by section. Write down the last word of each line, then which lines should rhyme under the brief's scheme, and mark each pair OK or MISS. Say the words out loud: the stressed vowel has to match. For a mixed or natural scheme, mark only the lines the draft is clearly trying to rhyme. Near rhymes are OK there, and a line may stand alone. For free verse, write "free verse" and move on.
 
-Then fix them. Every pair marked MISS must be rewritten so it rhymes. Change the whole line, or both lines, before you settle for a weak word. Replace other weak lines with better ones, and keep lines that already work exactly as they are. Read your new lines once more for sense and rhyme before you answer.
+3. Everything else. Look for worn-out lines, lines only there for the rhyme, vague feelings where a detail should be, a hook that isn't worth repeating, a second verse that repeats the first, lines that are awkward to sing, lines with words missing, lines that don't mean anything clear, lines that contradict each other or couldn't happen in this setting, a first chorus that gives away a later verse, and anything that breaks the brief.
+
+Then fix them. Rewrite each pair marked MISS so it rhymes, changing the whole line or both lines before you settle for a weak word. Never trade a clear, true line for a rhyme: if every rhyming version is worse, keep the better line with a near rhyme. Replace other weak lines with better ones, and keep lines that already work exactly as they are. Read your new lines once more for sense and rhyme before you answer.
 
 Follow everything in the brief: language, point of view, structure, rhyme scheme, tempo, genre, words to include, and any lines the songwriter wrote themselves. If the brief asks for an exact number of something, such as one changed line in the last chorus, match it exactly. If the songwriter gave the song a title, the chorus should contain it or something very close. Use only the sections in the brief's structure, in that order, each with its label. Cut any intro, outro or tag the brief didn't ask for. Don't add new character names. Plain text only, with no asterisks or other markdown.
 
