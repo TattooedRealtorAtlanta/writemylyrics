@@ -1,12 +1,60 @@
 const Stripe = require('stripe');
-const { supabase, PLAN_LIMITS, getUser, getProfile } = require('./_lib/supabase');
-const { sendWelcomeEmail, scheduleNudgeEmail, sendDay3Email, sendDay7Email, sendDay14Email } = require('./_lib/resend');
+const { supabase, songAllowance, getUser, getProfile } = require('./_lib/supabase');
+const { sendWelcomeEmail, scheduleNudgeEmail, sendDay3Email, sendDay7Email, sendDay14Email, sendTrialReminderEmail } = require('./_lib/resend');
 
 const NURTURE_BATCH = 50; // max users to email per cron run per tier
 
+/**
+ * Remind trial users at least 2 days before their first charge. Runs daily, so
+ * the window is 3 days wide and each reminder lands 2 to 3 days ahead. Stripe
+ * is asked first so nobody who already canceled is told they'll be charged.
+ */
+async function sendTrialReminders() {
+  const now = Date.now();
+  const { data: due, error } = await supabase
+    .from('profiles')
+    .select('id, email, name, stripe_subscription_id')
+    .eq('trial_reminder_sent', false)
+    .not('stripe_subscription_id', 'is', null)
+    .gt('trial_ends_at', new Date(now).toISOString())
+    .lte('trial_ends_at', new Date(now + 3 * 24 * 60 * 60 * 1000).toISOString());
+  if (error) throw new Error(error.message);
+  if (!due.length) return 0;
+
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  let sent = 0;
+  for (const u of due) {
+    try {
+      const sub = await stripe.subscriptions.retrieve(u.stripe_subscription_id);
+      if (sub.status !== 'trialing' || sub.cancel_at_period_end || sub.cancel_at) continue;
+      const cents = sub.items.data[0].price.unit_amount;
+      const result = await sendTrialReminderEmail(u.email, u.name, {
+        endsAt: sub.trial_end * 1000,
+        price: `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`,
+        key: `trial-reminder/${sub.id}`
+      });
+      // Not accepted: leave the flag off so tomorrow's run tries again.
+      if (!result?.id) continue;
+      await supabase.from('profiles').update({ trial_reminder_sent: true }).eq('id', u.id);
+      sent++;
+    } catch (e) {
+      console.error('[trial reminder]', u.id, e.message);
+    }
+  }
+  return sent;
+}
+
 async function handleNurtureCron(res) {
+  // First, because it's about money and the rest is marketing.
+  let trialReminders = 0;
+  try {
+    trialReminders = await sendTrialReminders();
+  } catch (e) {
+    console.error('[trial reminders]', e.message);
+  }
+
   const now = new Date();
-  const sent = { day3: 0, day7: 0, day14: 0 };
+  const sent = { day3: 0, day7: 0, day14: 0, trialReminders };
 
   // Cutoffs: send if signed up at least N days ago and flag not yet set.
   // Using <= threshold (not a narrow window) so missed cron runs self-heal on next run.
@@ -22,6 +70,7 @@ async function handleNurtureCron(res) {
     .select('id, email, name')
     .eq('warn3_sent', false)
     .eq('usage_count', 0)
+    .is('trial_used_at', null)
     .lte('created_at', cut3)
     .gte('created_at', upper)
     .limit(NURTURE_BATCH);
@@ -237,7 +286,8 @@ module.exports = async function handler(req, res) {
         .from('profiles')
         .select('id', { count: 'exact', head: true })
         .in('plan', ['pro', 'unlimited'])
-        .not('stripe_subscription_id', 'is', null);
+        .not('stripe_subscription_id', 'is', null)
+        .is('trial_ends_at', null);
       proCount = count || 0;
     } catch { /* non-critical */ }
 
@@ -251,13 +301,17 @@ module.exports = async function handler(req, res) {
       songsCount = count || 0;
     } catch { /* non-critical */ }
 
+    const allowance = songAllowance(profile);
+
     return res.status(200).json({
       id: profile.id,
       email: profile.email,
       name: profile.name,
       plan: profile.plan,
-      usage: usageCount,
-      limit: PLAN_LIMITS[profile.plan] ?? 5,
+      usage: allowance.trial ? allowance.used : usageCount,
+      limit: allowance.limit,
+      trial_ends_at: allowance.trial ? profile.trial_ends_at : null,
+      trial_eligible: profile.plan === 'free' && !profile.trial_used_at,
       reset_at: profile.usage_reset_at || null,
       pro_count: proCount,
       songs_count: songsCount,

@@ -82,4 +82,20 @@ async function getProfile(userId, email, name) {
   return created;
 }
 
-module.exports = { supabase, PLAN_LIMITS, FREE_GENRES, getUser, getProfile };
+// Pro trial. Songs and Tweak & Refine rewrites both count toward the cap.
+const TRIAL_DAYS = 7;
+const TRIAL_SONG_LIMIT = 20;
+
+/**
+ * How many songs this profile has used, out of how many, and which column
+ * counts them. Trial songs are counted apart from the free monthly count so
+ * canceling a trial doesn't eat into the free plan.
+ */
+function songAllowance(profile) {
+  if (profile.plan !== 'free' && profile.trial_ends_at) {
+    return { trial: true, column: 'trial_usage', used: profile.trial_usage || 0, limit: TRIAL_SONG_LIMIT };
+  }
+  return { trial: false, column: 'usage_count', used: profile.usage_count, limit: PLAN_LIMITS[profile.plan] ?? 3 };
+}
+
+module.exports = { supabase, PLAN_LIMITS, TRIAL_DAYS, TRIAL_SONG_LIMIT, songAllowance, FREE_GENRES, getUser, getProfile };

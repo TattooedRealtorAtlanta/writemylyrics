@@ -758,7 +758,12 @@ function openSettings() {
   const badge = document.getElementById('setPlanBadge');
   const upgradeBtn = document.getElementById('setPlanUpgradeBtn');
   const plan = APP.plan || 'free';
-  if (badge) badge.textContent = (plan === 'pro' || plan === 'unlimited') ? 'Pro' : 'Free';
+  if (badge) badge.textContent = APP.trialEndsAt ? 'Pro trial' : (plan === 'pro' || plan === 'unlimited') ? 'Pro' : 'Free';
+  const trialNote = document.getElementById('setTrialNote');
+  if (trialNote) {
+    trialNote.style.display = APP.trialEndsAt ? 'block' : 'none';
+    if (APP.trialEndsAt) trialNote.textContent = `Trial ends ${billingDate(APP.trialEndsAt)}. $15 a month after that unless you cancel. ${APP.usage} of ${APP.limit} songs used.`;
+  }
   if (upgradeBtn) {
     if (plan === 'pro' || plan === 'unlimited') {
       upgradeBtn.style.display = 'inline-block';
@@ -766,7 +771,7 @@ function openSettings() {
       upgradeBtn.onclick = () => openBillingPortal();
     } else {
       upgradeBtn.style.display = 'inline-block';
-      upgradeBtn.textContent = 'Upgrade to Pro';
+      upgradeBtn.textContent = trialEligible() ? 'Try Pro free' : 'Upgrade to Pro';
       upgradeBtn.onclick = () => { closeModal('settingsBg'); showPricing(); };
     }
   }

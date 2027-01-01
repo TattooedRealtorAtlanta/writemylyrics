@@ -2,7 +2,7 @@ if (!globalThis.WebSocket) {
   globalThis.WebSocket = require('ws');
 }
 const Anthropic = require('@anthropic-ai/sdk');
-const { supabase, getUser, getProfile, PLAN_LIMITS } = require('./_lib/supabase');
+const { supabase, getUser, getProfile, songAllowance } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -21,9 +21,9 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'Tweak & Refine requires a Pro plan' });
   }
 
-  const limit = PLAN_LIMITS[profile.plan] ?? 5;
-  if (profile.usage_count >= limit) {
-    return res.status(429).json({ error: 'Monthly limit reached' });
+  const { trial, column, used, limit } = songAllowance(profile);
+  if (used >= limit) {
+    return res.status(429).json({ error: trial ? 'Trial song limit reached' : 'Monthly limit reached' });
   }
 
   const body = await getJsonBody(req);
@@ -103,8 +103,8 @@ Apply the requested changes. Preserve the overall structure and what's working w
   }
 
   // Increment usage
-  const newCount = profile.usage_count + 1;
-  await supabase.from('profiles').update({ usage_count: newCount }).eq('id', user.id);
+  const newCount = used + 1;
+  await supabase.from('profiles').update({ [column]: newCount }).eq('id', user.id);
 
   return res.status(200).json({
     lyrics: refined,

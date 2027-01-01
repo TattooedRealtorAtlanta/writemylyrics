@@ -454,6 +454,10 @@ select option{background:var(--surface3)}
 .settings-plan-badge{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .settings-upgrade-btn{background:var(--gold);border:none;border-radius:6px;padding:7px 14px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:#07060a;cursor:pointer;transition:all .2s}
 .settings-upgrade-btn:hover{background:var(--gold2)}
+.settings-trial-note{font-size:13px;color:var(--text2);line-height:1.6;margin-top:10px}
+.trial-note{font-size:13px;color:var(--text2);line-height:1.6;margin-top:12px}
+.trial-note:empty{display:none}
+.modal .trial-note{margin:0 0 20px}
 .settings-footer{padding:16px 28px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
 .settings-saving{font-size:12px;color:var(--text3);align-self:center;margin-right:auto}
 
@@ -1253,7 +1257,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
   <div class="pricing" id="pricing">
     <div class="section-tag">Simple pricing</div>
     <h2 class="section-h">Start free. Upgrade when ready.</h2>
-    <p class="section-sub" style="margin:0 auto 0">No credit card required to get started.</p>
+    <p class="section-sub" style="margin:0 auto 0">The free plan doesn't need a credit card.</p>
     <div class="pricing-grid">
       <div class="price-card">
         <div class="price-plan">Free</div>
@@ -1293,7 +1297,8 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
           <li>Commercial use license</li>
           <li>All future features</li>
         </ul>
-        <button class="price-btn solid" onclick="startCheckout('pro')">Start Pro — $15/mo</button>
+        <button class="price-btn solid js-pro-cta" onclick="startCheckout('pro')">Start Pro — $15/mo</button>
+        <div class="trial-note js-trial-note"></div>
       </div>
     </div>
   </div>
@@ -1381,7 +1386,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
       <span class="section-tag">Pricing</span>
     </div>
     <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,52px);font-weight:700;text-align:center;margin:0 0 12px;color:var(--text)">Start free. Upgrade when ready.</h1>
-    <p style="text-align:center;color:var(--text2);font-size:16px;margin:0 0 48px">No credit card required. Cancel anytime.</p>
+    <p style="text-align:center;color:var(--text2);font-size:16px;margin:0 0 48px">The free plan doesn't need a credit card. Cancel Pro anytime in Settings.</p>
     <div class="pricing-grid">
       <div class="price-card" id="pricingFreeCard">
         <div class="price-plan">Free</div>
@@ -1423,6 +1428,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
           <li>All future features</li>
         </ul>
         <button class="price-btn solid" id="pricingProBtn" onclick="pricingAction('pro')">Start Pro — $15/mo</button>
+        <div class="trial-note js-trial-note"></div>
       </div>
     </div>
     <p style="text-align:center;color:var(--text3);font-size:13px;margin-top:36px">Questions? Email us at <a href="mailto:support@writemylyrics.ai" style="color:var(--gold);text-decoration:none">support@writemylyrics.ai</a></p>
@@ -2164,9 +2170,22 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
     <div class="modal-h">You're on a roll — don't stop now.</div>
     <div class="modal-p" id="upgradeModalBody">Upgrade to Pro and keep going — unlimited songs, Karaoke Mode, Tweak &amp; Refine, shareable links, and a commercial use license. All for $15/month.</div>
     <div class="modal-meta" id="upgradeModalMeta"></div>
+    <div class="trial-note js-trial-note"></div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="dismissUpgradeModal()">Remind me later</button>
-      <button class="m-confirm" onclick="closeModal('upgradeBg');startCheckout('pro')">Upgrade to Pro — $15/mo</button>
+      <button class="m-confirm js-pro-cta" onclick="closeModal('upgradeBg');startCheckout('pro')">Upgrade to Pro — $15/mo</button>
+    </div>
+  </div>
+</div>
+
+<!-- End trial early -->
+<div class="modal-bg" id="trialNowBg" onclick="bgClose(event,'trialNowBg')">
+  <div class="modal">
+    <div class="modal-h">Start Pro now?</div>
+    <div class="modal-p" id="trialNowBody"></div>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closeModal('trialNowBg')">Not yet</button>
+      <button class="m-confirm" id="trialNowBtn" onclick="startProNow()">Pay $15 and start Pro</button>
     </div>
   </div>
 </div>
@@ -2177,9 +2196,10 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
     <div class="modal-h">You're one step away ✨</div>
     <div class="modal-p" id="featureUpgradeModalBody">Upgrade to Pro for unlimited songs, Karaoke Mode, Tweak &amp; Refine, shareable links, and a commercial use license — $15/month.</div>
     <div class="modal-meta" id="featureUpgradeModalMeta"></div>
+    <div class="trial-note js-trial-note"></div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="closeModal('featureUpgradeBg')">Remind me later</button>
-      <button class="m-confirm" onclick="closeModal('featureUpgradeBg');startCheckout('pro')">Upgrade to Pro — $15/mo</button>
+      <button class="m-confirm js-pro-cta" onclick="closeModal('featureUpgradeBg');startCheckout('pro')">Upgrade to Pro — $15/mo</button>
     </div>
   </div>
 </div>
@@ -3041,6 +3061,8 @@ async function loadProfile(user, token) {
     APP.usage = profile.usage;
     APP.limit = profile.limit;
     APP.resetAt = profile.reset_at || null;
+    APP.trialEndsAt = profile.trial_ends_at || null;
+    applyTrialCopy();
     APP.proCount = profile.pro_count || 0;
     APP.totalSongs = profile.songs_count || 0;
     await enterApp(profile);
@@ -3075,11 +3097,11 @@ async function enterApp(profile) {
   showView('studio');
   initQuickRefine();
   // Apply saved studio defaults after DOM is ready
-  requestAnimationFrame(() => { applyStudioDefaults(profile); applyPlanUI(); maybeShowWizardOrFork(); });
+  requestAnimationFrame(() => { applyStudioDefaults(profile); applyPlanUI(); if (APP._openSettings) { APP._openSettings = false; openSettings(); } else maybeShowWizardOrFork(); });
 }
 
 function setNavLoggedIn(plan) {
-  const label = plan === 'pro' ? 'Pro' : plan === 'unlimited' ? 'Pro' : 'Free Plan';
+  const label = APP.trialEndsAt ? 'Pro Trial' : plan === 'pro' ? 'Pro' : plan === 'unlimited' ? 'Pro' : 'Free Plan';
   const upgradeHtml = (plan === 'free')
     ? `<button class="nav-upgrade-btn" onclick="showPricing()">Upgrade to Pro</button>`
     : '';
@@ -3104,6 +3126,8 @@ function setNavLoggedIn(plan) {
   if (fab) fab.classList.add('visible');
 }
 function setNavLoggedOut() {
+  APP.trialEndsAt = null;
+  applyTrialCopy();
   document.getElementById('navRight').innerHTML = `
     <div class="lang-selector" id="langSelector">
       <button class="lang-btn" id="langBtn" onclick="toggleLangDropdown(event)" title="Language">🌐</button>
@@ -3128,7 +3152,12 @@ function updateUsage() {
   const fill = document.getElementById('usageFill');
   const label = document.getElementById('usageLabel');
   const wrap = document.getElementById('usageWrap');
-  if (APP.plan === 'unlimited' || APP.plan === 'pro') {
+  if (APP.trialEndsAt) {
+    const pct = Math.min(100, (APP.usage / APP.limit) * 100);
+    if (fill) { fill.style.width = pct + '%'; fill.style.background = pct >= 80 ? 'var(--red)' : 'var(--gold)'; }
+    if (label) label.textContent = `${APP.usage} / ${APP.limit} trial songs used`;
+    if (wrap) wrap.style.display = 'block';
+  } else if (APP.plan === 'unlimited' || APP.plan === 'pro') {
     if (wrap) wrap.style.display = 'none';
   } else {
     const pct = Math.min(100, (APP.usage / APP.limit) * 100);
@@ -3148,6 +3177,58 @@ function updateUsage() {
 }
 
 
+// ── PRO TRIAL ──
+const TRIAL_DAYS = 7;   // keep in step with api/_lib/supabase.js
+const TRIAL_SONGS = 20;
+
+// Signed-out visitors see the offer too; the server makes the final call.
+function trialEligible() {
+  return !APP.profile || APP.profile.trial_eligible === true;
+}
+
+function billingDate(d) {
+  return new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+}
+
+function trialOfferText() {
+  const date = billingDate(Date.now() + TRIAL_DAYS * 86400000);
+  return `Card required. Free for ${TRIAL_DAYS} days, up to ${TRIAL_SONGS} songs (rewrites count). If you start today, your card is charged $15 on ${date}, then $15 every month until you cancel. Cancel anytime in Settings.`;
+}
+
+function applyTrialCopy() {
+  const on = trialEligible();
+  const isPro = APP.plan === 'pro' || APP.plan === 'unlimited';
+  document.querySelectorAll('.js-pro-cta').forEach(b => {
+    b.textContent = on ? `Try Pro free for ${TRIAL_DAYS} days` : 'Upgrade to Pro — $15/mo';
+  });
+  document.querySelectorAll('.js-trial-note').forEach(n => {
+    n.textContent = on && !isPro ? trialOfferText() : '';
+  });
+}
+
+function showTrialNow() {
+  document.getElementById('trialNowBody').textContent =
+    `You've used ${APP.usage} of the ${APP.limit} songs in your trial. Start Pro now for unlimited songs. Your card will be charged $15 today, then $15 every month until you cancel. Or wait, and Pro starts on ${billingDate(APP.trialEndsAt)} unless you cancel first.`;
+  document.getElementById('trialNowBg').classList.add('on');
+}
+
+async function startProNow() {
+  const btn = document.getElementById('trialNowBtn');
+  btn.disabled = true;
+  try {
+    await authFetch('/api/checkout', { method: 'POST', body: JSON.stringify({ action: 'start_now' }) });
+    closeModal('trialNowBg');
+    toast('You\'re on Pro. Unlimited songs are on.');
+    APP.trialEndsAt = null;
+    updateUsage();
+    setNavLoggedIn(APP.plan);
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 // ── STRIPE CHECKOUT ──
 async function startCheckout(plan) {
   const token = await getToken();
@@ -3159,8 +3240,15 @@ async function startCheckout(plan) {
   try {
     const res = await authFetch('/api/checkout', {
       method: 'POST',
-      body: JSON.stringify({ plan })
+      body: JSON.stringify({ plan, trial: trialEligible() })
     });
+    if (res.trialUnavailable) {
+      if (APP.profile) APP.profile.trial_eligible = false;
+      applyTrialCopy();
+      showPricing();
+      toast('This account has already used its free trial. You can still start Pro for $15 a month.');
+      return;
+    }
     if (res.alreadySubscribed) {
       // The server found an existing subscription and fixed the account
       // instead of charging again.
@@ -3215,6 +3303,7 @@ function daysUntilReset() {
 }
 
 function showUpgrade() {
+  if (APP.trialEndsAt) { showTrialNow(); return; }
   const meta = document.getElementById('upgradeModalMeta');
   if (meta) {
     const days = daysUntilReset();
@@ -3267,7 +3356,7 @@ function showPricing() {
 
   if (plan === 'free') {
     if (freeBtn) { freeBtn.textContent = 'Current Plan'; freeBtn.disabled = true; freeBtn.style.opacity = '.5'; freeBtn.style.cursor = 'default'; }
-    if (proBtn)  { proBtn.textContent = 'Upgrade to Pro — $15/mo'; proBtn.disabled = false; proBtn.style.opacity = ''; proBtn.style.cursor = ''; proBtn.onclick = () => startCheckout('pro'); }
+    if (proBtn)  { proBtn.textContent = trialEligible() ? `Try Pro free for ${TRIAL_DAYS} days` : 'Upgrade to Pro — $15/mo'; proBtn.disabled = false; proBtn.style.opacity = ''; proBtn.style.cursor = ''; proBtn.onclick = () => startCheckout('pro'); }
     if (freeCard) freeCard.style.opacity = '.7';
   } else if (plan === 'pro' || plan === 'unlimited') {
     if (freeBtn) { freeBtn.textContent = 'Downgrade'; freeBtn.disabled = true; freeBtn.style.opacity = '.4'; freeBtn.style.cursor = 'default'; }
@@ -3278,6 +3367,7 @@ function showPricing() {
     if (freeBtn) { freeBtn.textContent = 'Get Started Free'; freeBtn.disabled = false; freeBtn.style.opacity = ''; freeBtn.style.cursor = ''; freeBtn.onclick = () => showAuthTab('signup'); }
     if (proBtn)  { proBtn.textContent = 'Start Pro — $15/mo'; proBtn.disabled = false; proBtn.style.opacity = ''; proBtn.style.cursor = ''; proBtn.onclick = () => showAuthTab('signup'); }
   }
+  applyTrialCopy();
   showPage('pricing');
 }
 
@@ -3667,13 +3757,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Check for Stripe redirect
   const params = new URLSearchParams(window.location.search);
   const justPaid = params.get('checkout') === 'success';
+  const justTrial = justPaid && params.get('trial') === '1';
+  APP._openSettings = params.get('manage') === '1'; // link in the trial emails
+  if (APP._openSettings) window.history.replaceState({}, '', '/');
+  applyTrialCopy();
   if (justPaid) {
     // The only revenue signal this portfolio has. value and currency come
     // from Stripe via the success URL, and transaction_id is the real
     // checkout session id so GA4 can dedupe. The replaceState below strips
     // these params, which is also what stops a refresh double-counting.
     const paid = Number(params.get('value')) || 0;
-    gaEvent('purchase', {
+    gaEvent(justTrial ? 'start_trial' : 'purchase', {
       transaction_id: params.get('sid') || '',
       value: paid,
       currency: params.get('currency') || 'USD',
@@ -3685,7 +3779,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       }]
     });
     window.history.replaceState({}, '', '/');
-    toast('Payment successful! Your plan has been upgraded.');
+    toast(justTrial ? 'Setting up your trial...' : 'Payment successful! Your plan has been upgraded.');
   }
 
   // Restore session if exists
@@ -3705,9 +3799,17 @@ document.addEventListener('DOMContentLoaded', async () => {
               await loadProfile(session.user, session.access_token);
               break;
             }
+            // Trial was spent but Pro is off: the card had a trial before.
+            if (justTrial && p.trial_eligible === false) {
+              APP.profile.trial_eligible = false;
+              applyTrialCopy();
+              toast('That card already had a free trial, so this one was canceled. You were not charged.');
+              break;
+            }
           } catch {}
         }
       }
+      if (justTrial && APP.trialEndsAt) toast(`Your trial is on. First charge is ${billingDate(APP.trialEndsAt)} unless you cancel.`);
       if (startOnGallery) showGallery();
       else if (startOnPricing) showPricing();
     } catch {
@@ -3719,6 +3821,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       showGallery();
     } else if (startOnPricing) {
       showPricing();
+    } else if (APP._openSettings) {
+      showAuthTab('signin');
     } else {
       showPage('landing');
       switchTab('signin');
@@ -3931,6 +4035,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <span class="settings-plan-badge" id="setPlanBadge">Free</span>
           <button class="settings-upgrade-btn" id="setPlanUpgradeBtn" style="display:none">Upgrade Plan</button>
         </div>
+        <div class="settings-trial-note" id="setTrialNote" style="display:none"></div>
       </div>
 
     </div>

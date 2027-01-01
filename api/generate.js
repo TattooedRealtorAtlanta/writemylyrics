@@ -1,5 +1,5 @@
 const Anthropic = require('@anthropic-ai/sdk');
-const { supabase, PLAN_LIMITS, FREE_GENRES, getUser, getProfile } = require('./_lib/supabase');
+const { supabase, songAllowance, FREE_GENRES, getUser, getProfile } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
 const { cancelEmail, sendSongEmail } = require('./_lib/resend');
 
@@ -23,7 +23,8 @@ module.exports = async function handler(req, res) {
   const now = new Date();
   const resetAt = new Date(profile.usage_reset_at);
   const daysSinceReset = (now - resetAt) / (1000 * 60 * 60 * 24);
-  let currentUsage = profile.usage_count;
+  const allowance = songAllowance(profile);
+  let currentUsage = allowance.used;
 
   if (daysSinceReset >= 30 && profile.plan === 'free') {
     await supabase
@@ -34,10 +35,10 @@ module.exports = async function handler(req, res) {
   }
 
   // Enforce plan limit
-  const limit = PLAN_LIMITS[profile.plan] ?? 3;
+  const limit = allowance.limit;
   if (currentUsage >= limit) {
     return res.status(429).json({
-      error: 'Monthly generation limit reached',
+      error: allowance.trial ? 'Trial song limit reached' : 'Monthly generation limit reached',
       plan: profile.plan,
       usage: currentUsage,
       limit
@@ -206,7 +207,7 @@ STRUMMING: [pattern]
 
     // Increment usage (one count per full generation)
     const newUsage = currentUsage + 1;
-    const usageUpdate = { usage_count: newUsage };
+    const usageUpdate = { [allowance.column]: newUsage };
 
     // First-ever generation — cancel the 48h nudge email, it's no longer needed.
     // AWAITED, for exactly the reason spelled out above the song email below:

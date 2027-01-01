@@ -4,7 +4,7 @@ function getKey() { return process.env.RESEND_API_KEY; }
 const FROM = 'Scott at WriteMyLyrics <support@writemylyrics.ai>';
 const APP_URL = 'https://writemylyrics.ai';
 
-async function resendRequest(path, body) {
+async function resendRequest(path, body, idempotencyKey) {
   const key = getKey();
   if (!key) {
     console.warn('[resend] RESEND_API_KEY not set — skipping email');
@@ -16,6 +16,8 @@ async function resendRequest(path, body) {
     headers: {
       'Authorization': `Bearer ${key}`,
       'Content-Type': 'application/json',
+      // Stops a repeated Stripe event from sending the same email twice.
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
     },
     body: JSON.stringify(body),
   });
@@ -249,7 +251,79 @@ async function sendSongEmail(toEmail, name, { title, lyrics, genre }) {
   });
 }
 
+// ── TRIAL EMAILS ─────────────────────────────────────────────────────────────
+// Billing notices, so they state the amount, the date and how to cancel.
+const MANAGE_URL = 'https://www.writemylyrics.ai/?manage=1';
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function billingDate(date) {
+  return new Date(date).toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York'
+  });
+}
+
+function trialEmail(name, paragraphs, button, url) {
+  const firstName = esc((name || '').split(' ')[0] || 'there');
+  return emailWrapper(`
+    <p style="margin:0 0 16px;font-size:17px;font-weight:600;color:#f0edf8">Hey ${firstName},</p>
+    ${paragraphs.map(p => `<p style="margin:0 0 16px">${p}</p>`).join('\n    ')}
+    ${ctaButton(button, url)}
+    <p style="margin:32px 0 0;color:#a09ab8">— Scott<br><span style="font-size:13px;color:#6b6480">Founder, WriteMyLyrics</span></p>
+  `);
+}
+
+const strong = s => `<strong style="color:#f0edf8">${s}</strong>`;
+
+async function sendTrialStartEmail(toEmail, name, { endsAt, price, songLimit, key }) {
+  const date = billingDate(endsAt);
+  return resendRequest('/emails', {
+    from: FROM,
+    to: [toEmail],
+    subject: `Your free Pro trial has started. First charge is ${date}`,
+    html: trialEmail(name, [
+      `Your free trial of WriteMyLyrics Pro is on. You weren't charged today.`,
+      `${strong(`On ${date}, your card will be charged ${price}, then ${price} every month until you cancel.`)}`,
+      `If you don't want that, cancel before ${date} and you won't be charged. The button below takes you to Settings. Tap Manage subscription, then cancel. You'll keep Pro until the trial ends.`,
+      `The trial includes up to ${songLimit} songs, and rewrites count toward that. Everything else in Pro is open.`,
+    ], 'Manage or cancel your trial', MANAGE_URL),
+  }, key);
+}
+
+async function sendTrialReminderEmail(toEmail, name, { endsAt, price, key }) {
+  const date = billingDate(endsAt);
+  return resendRequest('/emails', {
+    from: FROM,
+    to: [toEmail],
+    subject: `Your Pro trial ends ${date}. You'll be charged ${price}`,
+    html: trialEmail(name, [
+      `Your WriteMyLyrics Pro trial is almost over.`,
+      `${strong(`On ${date}, your card will be charged ${price}, then ${price} every month until you cancel.`)}`,
+      `Want to keep Pro? You don't need to do anything.`,
+      `Don't want it? Cancel before ${date} and you won't be charged. The button below takes you to Settings. Tap Manage subscription, then cancel.`,
+    ], 'Manage or cancel your trial', MANAGE_URL),
+  }, key);
+}
+
+async function sendTrialCardUsedEmail(toEmail, name, { price, key }) {
+  return resendRequest('/emails', {
+    from: FROM,
+    to: [toEmail],
+    subject: `Your trial didn't start, and you weren't charged`,
+    html: trialEmail(name, [
+      `The card you used has already had a free trial of WriteMyLyrics Pro, and it's one trial per card. So I canceled this one.`,
+      `${strong(`You weren't charged, and you won't be.`)}`,
+      `Your free plan still works. If you want Pro, it's ${price} a month and you can cancel anytime.`,
+      `If you think this is a mistake, reply to this email.`,
+    ], 'See plans', 'https://www.writemylyrics.ai/pricing'),
+  }, key);
+}
+
 module.exports = {
+  billingDate,
+  sendTrialStartEmail,
+  sendTrialReminderEmail,
+  sendTrialCardUsedEmail,
   sendWelcomeEmail,
   scheduleNudgeEmail,
   sendDay3Email,
