@@ -31,26 +31,19 @@ Skip any line that could sit in a thousand other songs. Unless the songwriter as
 - easy pairs such as fire/desire, heart/apart, pain/rain, night/light, eyes/lies/disguise
 Swapping one stock image for another doesn't count. Find the detail that belongs only to this song. This applies in every language.`;
 
-// A different way in each time, so two songs on the same topic don't come out
-// as the same song.
-const OPENINGS = [
-  'in the middle of a small action somebody is doing with their hands',
-  'on one ordinary object that turns out to matter',
-  'with something somebody said, in their words',
-  'by naming a specific place, as if the listener might know it',
-  'with a plain, blunt statement of fact',
-  'a few minutes after the important thing already happened',
-  'with a habit the singer hasn\'t been able to drop',
-  'with a question the singer already knows the answer to',
-  'on something that is funny or odd before it becomes sad or sweet',
-  'with what the singer can hear from where they are standing'
-];
+/**
+ * The first draft gets a short, open instruction on purpose. On Jan 1, 2027 the
+ * full CRAFT list was tried here and the songs came out stiffer and wandered off
+ * the brief, compared with the same brief in July 2026. Don't grow this list
+ * without comparing songs side by side. CRAFT is still used for rewrites.
+ */
+const WRITER_SYSTEM = `You are an expert songwriter with deep knowledge of multiple genres and languages. You write authentic, emotionally resonant lyrics that sound like they came from a real artist. You understand meter, rhyme, imagery, and storytelling in any language.
 
-const pickOpening = () => OPENINGS[Math.floor(Math.random() * OPENINGS.length)];
+The songwriter's description is the song. Keep its story, mood and pace, and use its own words where they make a good hook. Don't invent a fact that changes the story, such as a spouse, a death or a child nobody mentioned. If you name somebody, avoid the obvious picks (Danny, Marcus, Jimmy, Tommy, Ray, Maggie, Sarah) unless the songwriter gave you the name.
 
-const EDITOR_SYSTEM = `You are a tough, experienced song editor working with a songwriter you respect. You fix what's weak and leave what's good alone. You never flatten a voice to make it tidy.
+Label each section clearly (VERSE 1, CHORUS, BRIDGE and so on). Write the chorus out in full each time. Use only the sections you were asked for. Return only the lyrics as plain text, with no markdown, explanation or commentary.`;
 
-${CRAFT}`;
+const EDITOR_SYSTEM = `You are an experienced song editor giving a finished song a light final check. The writer is good. Most songs need only a few lines touched and some need none. You never polish the personality out of a song.`;
 
 /**
  * Tell the writer what this customer's last songs used, so a new one doesn't
@@ -75,7 +68,7 @@ These are songs this songwriter already has. They are here only so you don't rep
 ${shown.join('\n')}
 </already_written>
 
-Don't reuse their character names, opening image, main story, setting or hook, or any of their distinctive phrases. The one exception is anything the brief above asks for.`;
+Don't reuse their character names or their opening lines. Otherwise ignore them: the brief above decides the story, setting and hook.`;
 }
 
 /** Remove markdown the model sometimes adds, such as **VERSE 1**. */
@@ -108,24 +101,22 @@ Here is the draft:
 ${draft}
 </draft>
 
-Work through three checks.
+Look only for real faults:
+- a line that makes no sense, has words missing, or contradicts the lines around it
+- a place, person or fact the brief didn't ask for that is only there to reach a rhyme, or that changes the story or mood
+- lines clearly meant to rhyme that don't. Near rhymes are fine. If the brief names a strict scheme, hold to it, but never trade a clear, true line for a rhyme
+- anything that breaks the brief, or a section it didn't ask for
 
-1. Sense, and this comes first. Read every line alone and ask what it means and why this person would say it. A line that only sounds good, or brings in a place or fact nobody set up just to reach a rhyme, fails.
-
-2. Rhyme. Go section by section. Write down the last word of each line, then which lines should rhyme under the brief's scheme, and mark each pair OK or MISS. Say the words out loud: the stressed vowel has to match. For a mixed or natural scheme, mark only the lines the draft is clearly trying to rhyme. Near rhymes are OK there, and a line may stand alone. For free verse, write "free verse" and move on.
-
-3. Everything else. Look for worn-out lines, lines only there for the rhyme, vague feelings where a detail should be, a hook that isn't worth repeating, a second verse that repeats the first, lines that are awkward to sing, lines with words missing, lines that don't mean anything clear, lines that contradict each other or couldn't happen in this setting, a first chorus that gives away a later verse, and anything that breaks the brief.
-
-Then fix them. Rewrite each pair marked MISS so it rhymes, changing the whole line or both lines before you settle for a weak word. Never trade a clear, true line for a rhyme: if every rhyming version is worse, keep the better line with a near rhyme. Replace other weak lines with better ones, and keep lines that already work exactly as they are. Read your new lines once more for sense and rhyme before you answer.
+Fix those lines and nothing else. Keep every other line exactly as written, including simple or familiar ones. If you fix a chorus line, fix it in every chorus.
 
 Follow everything in the brief: language, point of view, structure, rhyme scheme, tempo, genre, words to include, and any lines the songwriter wrote themselves. If the brief asks for an exact number of something, such as one changed line in the last chorus, match it exactly. If the songwriter gave the song a title, the chorus should contain it or something very close. Use only the sections in the brief's structure, in that order, each with its label. Cut any intro, outro or tag the brief didn't ask for. Don't add new character names. Plain text only, with no asterisks or other markdown.
 
 Answer in exactly this format, with nothing before or after it:
 <rhymes>
-one short line per section, such as: VERSE 1: line/time OK, curb/head MISS
+only the pairs that don't rhyme, or: none
 </rhymes>
 <notes>
-up to 6 short notes, one per line
+one short note per line you changed, or: none
 </notes>
 <lyrics>
 the complete finished song
@@ -152,4 +143,4 @@ function readEdit(text, draft, structure) {
   return edited;
 }
 
-module.exports = { CRAFT, EDITOR_SYSTEM, editorPrompt, readEdit, pickOpening, recentSongsNote, cleanLyrics };
+module.exports = { CRAFT, WRITER_SYSTEM, EDITOR_SYSTEM, editorPrompt, readEdit, recentSongsNote, cleanLyrics };

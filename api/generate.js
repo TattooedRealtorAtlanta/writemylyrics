@@ -2,7 +2,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const { supabase, songAllowance, FREE_GENRES, getUser, getProfile } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
 const { cancelEmail, sendSongEmail } = require('./_lib/resend');
-const { CRAFT, EDITOR_SYSTEM, editorPrompt, readEdit, pickOpening, recentSongsNote, cleanLyrics } = require('./_lib/songcraft');
+const { WRITER_SYSTEM, EDITOR_SYSTEM, editorPrompt, readEdit, recentSongsNote, cleanLyrics } = require('./_lib/songcraft');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = 'claude-opus-4-8';
@@ -108,12 +108,6 @@ module.exports = async function handler(req, res) {
     langInstruction = `\nLanguage: Write ALL lyrics in ${primaryLang}. Keep section labels in English (VERSE 1, CHORUS, BRIDGE, etc.) but the lyric lines must be written in ${primaryLang}.`;
   }
 
-  const lyricsSys = `You are a working songwriter with deep knowledge of many genres and languages.
-
-${CRAFT}
-
-Label each section clearly (VERSE 1, CHORUS, BRIDGE and so on). Write the chorus out in full each time. Use only the sections you were asked for. Return only the lyrics as plain text, with no markdown, explanation or commentary.`;
-
   // Point of view — build a strong, explicit enforcement instruction, not just the raw value.
   // Models default to first person very readily, especially when working from a first-person
   // narrative brief, so a bare "Point of view: X" line is often not enough on its own.
@@ -168,11 +162,6 @@ Style notes: ${styleNotes || 'None'}${langInstruction}${povInstruction}
 Write the complete lyrics now. Label every section.${artistStyle ? `\n\nARTIST STYLE: Write in the distinct lyrical style of ${artistStyle} — their characteristic vocabulary, rhyme patterns, phrasing, themes, and flow. The lyrics should sound like they could genuinely be from that artist.` : ''}${rapInstruction}`;
   }
 
-  // Kept out of the brief the editor sees: it's a nudge for the first draft only.
-  const openingNote = narrative
-    ? ''
-    : `\n\nIf it suits the topic, open ${pickOpening()}.`;
-
   const briefStructure = structure || 'Verse / Chorus / Verse / Chorus / Bridge / Chorus';
 
   // What this customer already has, so the next one isn't the same song again.
@@ -181,12 +170,13 @@ Write the complete lyrics now. Label every section.${artistStyle ? `\n\nARTIST S
   try {
     const { data: recent, error } = await supabase
       .from('songs')
-      .select('title, lyrics')
+      .select('title, lyrics, topic')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(5);
     if (error) throw new Error(error.message);
-    recentNote = recentSongsNote(recent);
+    // Same description again means another take, so don't steer away from the last one.
+    recentNote = recentSongsNote((recent || []).filter(s => (s.topic || '').trim() !== String(topic).trim()));
   } catch (e) {
     console.warn('[generate] recent songs not loaded:', e.message);
   }
@@ -196,8 +186,8 @@ Write the complete lyrics now. Label every section.${artistStyle ? `\n\nARTIST S
     const draftMsg = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 3000,
-      system: lyricsSys,
-      messages: [{ role: 'user', content: lyricsUsr + recentNote + openingNote }]
+      system: WRITER_SYSTEM,
+      messages: [{ role: 'user', content: lyricsUsr + recentNote }]
     }, { timeout: 50000 });
     const draft = cleanLyrics(draftMsg.content[0].text);
 
