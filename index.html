@@ -145,6 +145,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:64px;d
 /* Songs Made With WML Showcase */
 .showcase{padding:80px 40px;max-width:1100px;margin:0 auto}
 .showcase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px}
+.showcase-four{grid-template-columns:repeat(2,1fr)}
+@media(max-width:780px){.showcase-four{grid-template-columns:1fr}}
+.showcase-more{margin-top:28px}
 .song-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .25s,box-shadow .25s}
 .song-card:hover{border-color:var(--gold-border);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .song-card-top{padding:22px 24px 14px}
@@ -1177,8 +1180,107 @@ nav.signed-in .nav-studio-link{display:inline-block}
   <div class="showcase">
     <div class="section-tag">Real songs, real results</div>
     <h2 class="section-h">Songs made with WriteMyLyrics.</h2>
-    <p class="section-sub" style="margin-bottom:0">Generated in the studio. Produced in Suno. Click to listen.</p>
-    <div class="showcase-grid">
+    <p class="section-sub" style="margin-bottom:0">Every one started in our studio. Some were finished by hand. Produced in Suno. Click to listen.</p>
+    <div class="showcase-grid showcase-four">
+
+      <!-- The Beast Is Awake -->
+      <div class="song-card">
+        <div class="song-card-top">
+          <div class="song-genre-pill">Outlaw Country</div>
+          <div class="song-card-title">The Beast Is Awake</div>
+        </div>
+        <a class="song-play-area" href="https://suno.com/s/LSEYQwmkl6CNo9Ts" target="_blank" rel="noopener" title="Listen on Suno">
+          <div class="song-play-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="song-play-label">Listen · 5,000+ plays on Suno</span>
+        </a>
+        <div class="song-lyrics">
+          <div class="song-lyrics-text">
+            <span>I ain't loud, I ain't proud</span>
+            <span>I don't want the fight</span>
+            <span>But if you push a quiet man</span>
+            <span>Lord, you'll meet him tonight</span>
+            <span>The beast is awake now</span>
+            <span>The beast is awake</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Made Me This Way -->
+      <div class="song-card">
+        <div class="song-card-top">
+          <div class="song-genre-pill">Hip Hop / Rap</div>
+          <div class="song-card-title">Made Me This Way</div>
+        </div>
+        <a class="song-play-area" href="https://suno.com/s/yioyr7aPJjpZvIEo" target="_blank" rel="noopener" title="Listen on Suno">
+          <div class="song-play-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="song-play-label">Listen · 2,300+ plays on Suno</span>
+        </a>
+        <div class="song-lyrics">
+          <div class="song-lyrics-text">
+            <span>They made me this way</span>
+            <span>And I stopped seeing it as a curse</span>
+            <span>Every scar that they gave me</span>
+            <span>I turned into a verse</span>
+            <span>They built me to break</span>
+            <span>But I'm still standing proud</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Somethin' Good Behind -->
+      <div class="song-card">
+        <div class="song-card-top">
+          <div class="song-genre-pill">Country</div>
+          <div class="song-card-title">Somethin' Good Behind</div>
+        </div>
+        <a class="song-play-area" href="https://suno.com/s/sMHnzpisymI65DuE" target="_blank" rel="noopener" title="Listen on Suno">
+          <div class="song-play-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="song-play-label">Listen · 1,000+ plays on Suno</span>
+        </a>
+        <div class="song-lyrics">
+          <div class="song-lyrics-text">
+            <span>Did I love enough, did I say enough</span>
+            <span>Did I leave a road they could follow</span>
+            <span>Lord, I made some wrong turns</span>
+            <span>And I borrowed from tomorrow</span>
+            <span>I pray I left somethin' good behind</span>
+            <span>When it's my time to go</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Island Time -->
+      <div class="song-card">
+        <div class="song-card-top">
+          <div class="song-genre-pill">Trop Rock</div>
+          <div class="song-card-title">Island Time</div>
+        </div>
+        <a class="song-play-area" href="https://suno.com/s/9BYkvq8IzMWWGgFe" target="_blank" rel="noopener" title="Listen on Suno">
+          <div class="song-play-btn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="song-play-label">Listen on Suno</span>
+        </a>
+        <div class="song-lyrics">
+          <div class="song-lyrics-text">
+            <span>And she found me here on island time</span>
+            <span>Brown eyes laughing, a cold rum and lime</span>
+            <span>No promises made, no rings, no lies</span>
+            <span>Just warm hands, warm nights, and the tide</span>
+            <span>We both know the boat's gonna sail one day</span>
+            <span>But god ain't it good in the meantime</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="showcase-grid showcase-more">
 
       <!-- Card 1 — Country -->
       <div class="song-card">
