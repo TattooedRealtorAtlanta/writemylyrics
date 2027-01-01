@@ -4,7 +4,7 @@ if (!globalThis.WebSocket) {
 const Anthropic = require('@anthropic-ai/sdk');
 const { supabase, getUser, getProfile, songAllowance } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
-const { CRAFT } = require('./_lib/songcraft');
+const { CRAFT, cleanLyrics } = require('./_lib/songcraft');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -90,7 +90,7 @@ The user's instructions come first, even where they go against the guidance abov
   ];
 
   const [lyricsMsg, chordsMsg] = await Promise.all(calls);
-  const refined = lyricsMsg.content[0]?.text?.trim();
+  const refined = cleanLyrics(lyricsMsg.content[0]?.text);
   const newChords = chordsMsg ? chordsMsg.content[0]?.text?.trim() : null;
   if (!refined) return res.status(500).json({ error: 'AI returned empty response' });
 

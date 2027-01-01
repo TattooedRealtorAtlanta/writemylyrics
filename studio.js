@@ -2089,7 +2089,8 @@ function buildSunoPrompt(lyrics, opts = {}) {
   const styleParts = [genreStyle || genreList.join(' + '), moodsStr, tempo, styleNotes, langTag].filter(Boolean);
   let out = styleParts.length ? `Style: ${styleParts.join(', ')}\n\n` : '';
 
-  const formatted = lyrics.split('\n').map(line => {
+  // Songs saved before 2027-01-01 can have bold markers, like **VERSE 1**.
+  const formatted = lyrics.replace(/\*+/g, '').split('\n').map(line => {
     const t = line.trim();
     if (/^(VERSE|CHORUS|BRIDGE|PRE-CHORUS|INTRO|OUTRO|HOOK|BREAK|TAG|REFRAIN)/i.test(t)) {
       return `[${t}]`;

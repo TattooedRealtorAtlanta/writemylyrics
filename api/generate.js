@@ -2,7 +2,7 @@ const Anthropic = require('@anthropic-ai/sdk');
 const { supabase, songAllowance, FREE_GENRES, getUser, getProfile } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
 const { cancelEmail, sendSongEmail } = require('./_lib/resend');
-const { CRAFT, EDITOR_SYSTEM, editorPrompt, readEdit, pickOpening } = require('./_lib/songcraft');
+const { CRAFT, EDITOR_SYSTEM, editorPrompt, readEdit, pickOpening, recentSongsNote, cleanLyrics } = require('./_lib/songcraft');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = 'claude-opus-4-8';
@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
 
 ${CRAFT}
 
-Label each section clearly (VERSE 1, CHORUS, BRIDGE and so on). Write the chorus out in full each time. Return only the lyrics, with no explanation or commentary.`;
+Label each section clearly (VERSE 1, CHORUS, BRIDGE and so on). Write the chorus out in full each time. Use only the sections you were asked for. Return only the lyrics as plain text, with no markdown, explanation or commentary.`;
 
   // Point of view — build a strong, explicit enforcement instruction, not just the raw value.
   // Models default to first person very readily, especially when working from a first-person
@@ -175,15 +175,31 @@ Write the complete lyrics now. Label every section.${artistStyle ? `\n\nARTIST S
 
   const briefStructure = structure || 'Verse / Chorus / Verse / Chorus / Bridge / Chorus';
 
+  // What this customer already has, so the next one isn't the same song again.
+  // Nice to have: if it can't be read, write the song without it.
+  let recentNote = '';
+  try {
+    const { data: recent, error } = await supabase
+      .from('songs')
+      .select('title, lyrics')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (error) throw new Error(error.message);
+    recentNote = recentSongsNote(recent);
+  } catch (e) {
+    console.warn('[generate] recent songs not loaded:', e.message);
+  }
+
   try {
     // 1. Draft
     const draftMsg = await anthropic.messages.create({
       model: MODEL,
       max_tokens: 3000,
       system: lyricsSys,
-      messages: [{ role: 'user', content: lyricsUsr + openingNote }]
+      messages: [{ role: 'user', content: lyricsUsr + recentNote + openingNote }]
     }, { timeout: 50000 });
-    const draft = draftMsg.content[0].text.trim();
+    const draft = cleanLyrics(draftMsg.content[0].text);
 
     // 2. Edit. If it's slow, fails or comes back broken, the draft still goes out.
     let lyrics = draft;
@@ -192,11 +208,11 @@ Write the complete lyrics now. Label every section.${artistStyle ? `\n\nARTIST S
       try {
         const editMsg = await anthropic.messages.create({
           model: MODEL,
-          max_tokens: 3500,
+          max_tokens: 4000,
           system: EDITOR_SYSTEM,
           messages: [{ role: 'user', content: editorPrompt(lyricsUsr, draft) }]
         }, { timeout: editTime, maxRetries: 0 });
-        const edited = readEdit(editMsg.content[0]?.text, draft);
+        const edited = readEdit(editMsg.content[0]?.text, draft, briefStructure);
         if (edited) lyrics = edited;
         else console.warn('[generate] edit was incomplete, keeping the draft');
       } catch (e) {
