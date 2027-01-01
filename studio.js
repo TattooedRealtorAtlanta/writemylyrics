@@ -147,6 +147,11 @@ async function generate() {
     };
   }
 
+  // A locked genre can still be set by an old song or a saved default. Offer the
+  // upgrade here instead of letting the server answer with an error.
+  const lockedGenre = (payload.genres?.length ? payload.genres : [payload.genre]).find(g => g && !FREE_GENRES.includes(g));
+  if (lockedGenre && genreBlocked(lockedGenre)) return;
+
   gaEvent('generate_clicked', { genre: payload.genre || (payload.genres && payload.genres[0]) || 'none' });
 
   genAbort = new AbortController();
@@ -953,7 +958,8 @@ function openTemplates() {
     const card = document.createElement('button');
     card.className = 'tmpl-card';
     const moodStr = t.moods.slice(0, 2).join(', ');
-    card.innerHTML = `<div class="tmpl-card-name">${t.emoji} ${escHtml(t.name)}</div><div class="tmpl-card-meta">${escHtml(t.genre)} · ${escHtml(t.tempo)}<br>${escHtml(moodStr)}</div>`;
+    const locked = APP.plan === 'free' && !FREE_GENRES.includes(t.genre);
+    card.innerHTML = `<div class="tmpl-card-name">${locked ? '\u{1F512}' : t.emoji} ${escHtml(t.name)}</div><div class="tmpl-card-meta">${escHtml(t.genre)} · ${escHtml(t.tempo)}<br>${escHtml(moodStr)}</div>`;
     card.onclick = () => applyTemplate(i);
     grid.appendChild(card);
   });
@@ -970,6 +976,7 @@ function bgCloseTmpl(e) {
 
 function applyTemplate(idx) {
   const t = TEMPLATES[idx];
+  if (genreBlocked(t.genre)) { closeTemplates(); return; }
   document.getElementById('detail').value = '';
 
   // Genre
@@ -3287,7 +3294,7 @@ function renderChordDiagrams() {
 
 // ── ONBOARDING WIZARD ──
 const WIZARD_TILES = [
-  { emoji:'💔', label:'Love &\nHeartbreak', topic:"The moment I realized I still wasn't over them",    genre:'R&B',          moods:['Heartbroken'] },
+  { emoji:'💔', label:'Love &\nHeartbreak', topic:"The moment I realized I still wasn't over them",    genre:'R&B',          freeGenre:'Pop', moods:['Heartbroken'] },
   { emoji:'🔥', label:'Hype\nAnthem',       topic:"Proving everyone who doubted me wrong",             genre:'Rap / Hip Hop', moods:['Defiant']     },
   { emoji:'🤠', label:'Country\nStory',     topic:"A small-town summer night that changed everything", genre:'Country',       moods:['Nostalgic']   },
   { emoji:'🎸', label:'Rock\nIt Out',       topic:"Breaking free and not looking back",                genre:'Rock',          moods:['Raw']          },
@@ -3332,7 +3339,10 @@ function selectWizardTile(btn, tile) {
 
 function wizardGenerate() {
   if (!_wizardTile) return;
-  const tile = _wizardTile;
+  // The welcome screen must never hand a free account a Pro genre: R&B here
+  // failed every new user who picked it from 2026-11-09 to 2027-01-01.
+  const tile = { ..._wizardTile };
+  if (APP.plan === 'free' && !FREE_GENRES.includes(tile.genre)) tile.genre = tile.freeGenre || 'Pop';
   document.getElementById('topic').value = tile.topic;
   document.getElementById('detail').value = '';
   APP.advGenres = [tile.genre];
