@@ -2188,7 +2188,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
 <div class="modal-bg" id="deleteAccountBg" onclick="bgClose(event,'deleteAccountBg')">
   <div class="modal">
     <div class="modal-h">Delete your account?</div>
-    <div class="modal-p">This will permanently delete your account, all your songs, version history, and any other data associated with your account. <strong style="color:#f0edf8">This cannot be undone.</strong></div>
+    <div class="modal-p">This will permanently delete your account, all your songs, version history, and any other data associated with your account. <strong style="color:#f0edf8">This cannot be undone.</strong><br><br>If you have Pro, it ends right away and you won't be charged again. Time left in the current period isn't automatically refunded. To keep Pro until the period ends, cancel from Settings &gt; Manage subscription instead.</div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="closeModal('deleteAccountBg')">Cancel</button>
       <button class="m-confirm" id="deleteAccountBtn" style="background:var(--red);color:#fff" onclick="confirmDeleteAccount()">Delete My Account</button>
@@ -3174,6 +3174,19 @@ async function startCheckout(plan) {
   }
 }
 
+// Stripe's own page: cancel, change card, see invoices.
+async function openBillingPortal() {
+  toast('Opening billing...');
+  try {
+    const res = await authFetch('/api/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'portal' })
+    });
+    window.location.href = res.url;
+  } catch (e) {
+    toast(e.message);
+  }
+}
 
 // ── STUDIO BUNDLE LOADER ──
 let _studioBundlePromise = null;

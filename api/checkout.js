@@ -6,6 +6,37 @@ const PRICE_IDS = {
   pro: process.env.STRIPE_PRO_PRICE_ID
 };
 
+/**
+ * Open Stripe's customer portal, where the user can cancel, change their card
+ * and see invoices. Lives here rather than in its own file because the Vercel
+ * Hobby plan is at its 12-function limit. What the portal allows is set in
+ * Stripe: Settings > Billing > Customer portal.
+ */
+async function openPortal(req, res, user) {
+  try {
+    const name = user.user_metadata?.name || user.user_metadata?.full_name;
+    const profile = await getProfile(user.id, user.email, name);
+    if (!profile?.stripe_customer_id) {
+      return res.status(404).json({ error: 'There is no paid subscription on this account.' });
+    }
+
+    const origin =
+      (req.headers.origin && req.headers.origin !== 'null')
+        ? req.headers.origin
+        : 'https://www.writemylyrics.ai';
+
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const session = await stripe.billingPortal.sessions.create({
+      customer: profile.stripe_customer_id,
+      return_url: `${origin}/`
+    });
+    return res.status(200).json({ url: session.url });
+  } catch (e) {
+    console.error('Stripe portal error:', e.message);
+    return res.status(503).json({ error: 'Could not open billing. Please try again in a minute.' });
+  }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -20,6 +51,8 @@ module.exports = async function handler(req, res) {
   } catch {
     return res.status(400).json({ error: 'Invalid JSON body' });
   }
+
+  if (body.action === 'portal') return openPortal(req, res, user);
 
   const { plan } = body;
   if (!plan || !PRICE_IDS[plan]) {

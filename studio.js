@@ -761,7 +761,9 @@ function openSettings() {
   if (badge) badge.textContent = (plan === 'pro' || plan === 'unlimited') ? 'Pro' : 'Free';
   if (upgradeBtn) {
     if (plan === 'pro' || plan === 'unlimited') {
-      upgradeBtn.style.display = 'none';
+      upgradeBtn.style.display = 'inline-block';
+      upgradeBtn.textContent = 'Manage subscription';
+      upgradeBtn.onclick = () => openBillingPortal();
     } else {
       upgradeBtn.style.display = 'inline-block';
       upgradeBtn.textContent = 'Upgrade to Pro';
