@@ -4,6 +4,7 @@ if (!globalThis.WebSocket) {
 const Anthropic = require('@anthropic-ai/sdk');
 const { supabase, getUser, getProfile, songAllowance } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
+const { CRAFT } = require('./_lib/songcraft');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -49,12 +50,16 @@ module.exports = async function handler(req, res) {
 Original lyrics:
 ${lyrics}
 
-Rewrite these lyrics with improved rhyme scheme, better flow, and stronger structure — while preserving the original meaning, story, and emotional core. Keep every section label (VERSE 1, CHORUS, BRIDGE, etc.) in the same format. Return ONLY the rewritten lyrics — no explanations, no commentary, no preamble.`;
+${CRAFT}
+
+Rewrite these lyrics with improved rhyme scheme, better flow, and stronger structure — while preserving the original meaning, story, and emotional core. Keep the writer's own voice, and keep the lines that are already strong. Keep every section label (VERSE 1, CHORUS, BRIDGE, etc.) in the same format. Return ONLY the rewritten lyrics — no explanations, no commentary, no preamble.`;
   } else if (action === 'upload_complete') {
     prompt = `You are an expert songwriter and lyricist. The user has partial song lyrics with [INCOMPLETE] markers where they got stuck.${ctx}
 
 Partial lyrics:
 ${lyrics}
+
+${CRAFT}
 
 Fill in every [INCOMPLETE] section with new lyrics that match the style, tone, rhyme scheme, and voice of the existing sections. Keep all existing lyric lines exactly as written — only replace [INCOMPLETE] markers. Keep every section label (VERSE 1, CHORUS, BRIDGE, etc.) in the same format. Return ONLY the complete lyrics — no explanations, no commentary, no preamble.`;
   } else {
@@ -69,7 +74,9 @@ ${lyrics}
 User's refinement instructions:
 ${instructions}
 
-Apply the requested changes. Preserve the overall structure and what's working well. Return ONLY the updated lyrics — no explanations, no commentary, no preamble. Keep the same section labels (VERSE 1, CHORUS, BRIDGE, etc.) in the same format.`;
+${CRAFT}
+
+The user's instructions come first, even where they go against the guidance above. Apply the requested changes and hold any new lines to that standard. Don't touch lines the instructions don't affect. Preserve the overall structure and what's working well. Return ONLY the updated lyrics — no explanations, no commentary, no preamble. Keep the same section labels (VERSE 1, CHORUS, BRIDGE, etc.) in the same format.`;
   }
 
   const moodStr = Array.isArray(moods) ? moods.join(', ') : (moods || '');

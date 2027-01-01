@@ -130,6 +130,7 @@ async function generate() {
     if (!topic) { toast('Please describe what your song is about.'); return; }
     payload = {
       topic,
+      detail: document.getElementById('detail')?.value.trim() || '',
       genre: APP.genre || '',
       genres: APP.advGenres.length ? APP.advGenres : (APP.genre ? [APP.genre] : []),
       moods: APP.moods,
@@ -911,6 +912,7 @@ function bgCloseTmpl(e) {
 
 function applyTemplate(idx) {
   const t = TEMPLATES[idx];
+  document.getElementById('detail').value = '';
 
   // Genre
   document.querySelectorAll('#genreGrid .pick-btn').forEach(b => b.classList.toggle('on', b.dataset.v === t.genre));
@@ -1606,6 +1608,7 @@ function reloadSong(idx) {
   showView('studio');
 
   document.getElementById('topic').value = song.topic || '';
+  document.getElementById('detail').value = '';
 
   document.querySelectorAll('#genreGrid .pick-btn').forEach(b => {
     b.classList.toggle('on', b.dataset.v === song.genre);
@@ -3271,6 +3274,7 @@ function wizardGenerate() {
   if (!_wizardTile) return;
   const tile = _wizardTile;
   document.getElementById('topic').value = tile.topic;
+  document.getElementById('detail').value = '';
   APP.advGenres = [tile.genre];
   APP.genre = tile.genre;
   document.querySelectorAll('#genreGrid .pick-btn').forEach(b => b.classList.toggle('on', b.dataset.v === tile.genre));

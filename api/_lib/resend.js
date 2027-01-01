@@ -104,7 +104,7 @@ async function sendWelcomeEmail(toEmail, name) {
       <li style="margin-bottom:10px">Pick a genre and mood if you want — or leave them blank</li>
       <li>Hit <strong style="color:#c9943a">Write This Song</strong></li>
     </ol>
-    <p style="margin:0 0 16px">That's it. You get complete lyrics in about 20 seconds — verse, chorus, bridge, chord progressions, everything.</p>
+    <p style="margin:0 0 16px">That's it. You get complete lyrics in under a minute — verse, chorus, bridge, chord progressions, everything.</p>
     <p style="margin:0 0 0">You've got 3 free songs this month. Make them count.</p>
     ${ctaButton('Write Your First Song →', APP_URL)}
     <p style="margin:32px 0 0;color:#a09ab8">— Scott<br><span style="font-size:13px;color:#6b6480">Founder, WriteMyLyrics</span></p>
@@ -129,7 +129,7 @@ async function scheduleNudgeEmail(toEmail, name, signupTime) {
     <p style="margin:0 0 16px;padding:16px 20px;background:#0d0c10;border-left:3px solid #c9943a;border-radius:4px;font-style:italic;color:#f0edf8">
       "A song about leaving home for the first time"
     </p>
-    <p style="margin:0 0 16px">Paste that into the Topic field, pick <strong style="color:#f0edf8">Country</strong> or <strong style="color:#f0edf8">Singer-Songwriter</strong>, and hit Write This Song. You'll have a full song in about 20 seconds.</p>
+    <p style="margin:0 0 16px">Paste that into the Topic field, pick <strong style="color:#f0edf8">Country</strong> or <strong style="color:#f0edf8">Singer-Songwriter</strong>, and hit Write This Song. You'll have a full song in under a minute.</p>
     <p style="margin:0 0 0">Or use whatever's actually on your mind — that always works better anyway.</p>
     ${ctaButton('Go Write Your First Song →', APP_URL)}
     <p style="margin:32px 0 0;color:#a09ab8">— Scott</p>
@@ -154,7 +154,7 @@ async function sendDay3Email(toEmail, name) {
     <p style="margin:0 0 16px;padding:16px 20px;background:#0d0c10;border-left:3px solid #c9943a;border-radius:4px;font-style:italic;color:#f0edf8">
       "A song about leaving something behind"
     </p>
-    <p style="margin:0 0 16px">Pick any genre, hit <strong style="color:#c9943a">Write This Song</strong>. Full lyrics in about 20 seconds. See how it feels.</p>
+    <p style="margin:0 0 16px">Pick any genre, hit <strong style="color:#c9943a">Write This Song</strong>. Full lyrics in under a minute. See how it feels.</p>
     <p style="margin:0 0 0">You've still got your 3 free songs.</p>
     ${ctaButton('Write Your First Song →', APP_URL)}
     <p style="margin:32px 0 0;color:#a09ab8">— Scott<br><span style="font-size:13px;color:#6b6480">Founder, WriteMyLyrics</span></p>

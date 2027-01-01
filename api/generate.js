@@ -2,14 +2,23 @@ const Anthropic = require('@anthropic-ai/sdk');
 const { supabase, songAllowance, FREE_GENRES, getUser, getProfile } = require('./_lib/supabase');
 const { getJsonBody } = require('./_lib/body');
 const { cancelEmail, sendSongEmail } = require('./_lib/resend');
+const { CRAFT, EDITOR_SYSTEM, editorPrompt, readEdit, pickOpening } = require('./_lib/songcraft');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = 'claude-opus-4-8';
+
+// vercel.json gives this function 60 seconds. Editing must be done by 45 so
+// titles, chords and saving fit in the rest.
+const EDIT_DEADLINE_MS = 45000;
+const MIN_EDIT_MS = 12000;
+const TOTAL_MS = 54000;
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+
+  const startedAt = Date.now();
 
   // Auth
   const user = await getUser(req);
@@ -53,17 +62,18 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid JSON body' });
   }
 
-  const { topic, genre, genres, moods, structure, tempo, rhyme, pov, words, styleNotes, language, mixLanguages, sectionLanguages, artistStyle, narrative } = body;
+  const { topic, genre, genres, moods, structure, tempo, rhyme, pov, words, styleNotes, language, mixLanguages, sectionLanguages, artistStyle, narrative, detail } = body;
   if (!topic) return res.status(400).json({ error: 'topic is required' });
 
   // Resolve genre display — narrative mode may pass a genres array
   const advGenres = Array.isArray(genres) && genres.length > 0 ? genres : null;
-  const genreDisplay = advGenres
+  const blend = advGenres && (!genre || advGenres.includes(genre));
+  const genreDisplay = blend
     ? advGenres.join(' + ')
     : (genre || 'Unspecified');
 
   // Detect if this is a rap/hip-hop track
-  const allGenres = advGenres || (genre ? [genre] : []);
+  const allGenres = blend ? advGenres : (genre ? [genre] : []);
 
   // Free accounts may only write in the starter genres. Checked server-side so
   // unlocking the buttons in the browser gets you nothing.
@@ -98,7 +108,11 @@ module.exports = async function handler(req, res) {
     langInstruction = `\nLanguage: Write ALL lyrics in ${primaryLang}. Keep section labels in English (VERSE 1, CHORUS, BRIDGE, etc.) but the lyric lines must be written in ${primaryLang}.`;
   }
 
-  const lyricsSys = `You are an expert songwriter with deep knowledge of multiple genres and languages. You write authentic, emotionally resonant lyrics that sound like they came from a real artist. You understand meter, rhyme, imagery, and storytelling in any language. Always label each section clearly — VERSE 1, CHORUS, BRIDGE etc. Never add explanation or commentary — just the lyrics.`;
+  const lyricsSys = `You are a working songwriter with deep knowledge of many genres and languages.
+
+${CRAFT}
+
+Label each section clearly (VERSE 1, CHORUS, BRIDGE and so on). Write the chorus out in full each time. Return only the lyrics, with no explanation or commentary.`;
 
   // Point of view — build a strong, explicit enforcement instruction, not just the raw value.
   // Models default to first person very readily, especially when working from a first-person
@@ -140,7 +154,9 @@ Write the complete lyrics now. Label every section. Stay true to the narrative.$
     lyricsUsr = `Write complete song lyrics:
 
 Topic: ${topic}
-Genre: ${genre || 'Unspecified'}
+${detail ? `A real detail from the songwriter: ${String(detail).slice(0, 500)}
+(This is true and it matters. Build the song around it. Don't just mention it.)
+` : ''}Genre: ${genreDisplay}${blend && advGenres.length > 1 ? ' (weave these together naturally)' : ''}
 Mood: ${moodStr}
 Structure: ${structure || 'Verse / Chorus / Verse / Chorus / Bridge / Chorus'}
 Tempo: ${tempo || 'Mid tempo'}
@@ -149,59 +165,86 @@ Point of view: ${povValue}
 Words to include: ${words || 'None'}
 Style notes: ${styleNotes || 'None'}${langInstruction}${povInstruction}
 
-Write the complete lyrics now. Label every section. Make it authentic.${artistStyle ? `\n\nARTIST STYLE: Write in the distinct lyrical style of ${artistStyle} — their characteristic vocabulary, rhyme patterns, phrasing, themes, and flow. The lyrics should sound like they could genuinely be from that artist.` : ''}${rapInstruction}`;
+Write the complete lyrics now. Label every section.${artistStyle ? `\n\nARTIST STYLE: Write in the distinct lyrical style of ${artistStyle} — their characteristic vocabulary, rhyme patterns, phrasing, themes, and flow. The lyrics should sound like they could genuinely be from that artist.` : ''}${rapInstruction}`;
   }
 
-  const titlesSys = `You are a music title expert. Respond with ONLY a JSON array of exactly 3 title strings. No prose, no backticks, no markdown.`;
-  const titlesUsr = narrative
-    ? `Suggest 3 song titles based on this songwriter's narrative for a ${genreDisplay} song:\n${topic.slice(0, 300)}`
-    : `Suggest 3 song titles for a ${genre || 'general'} song about: ${topic}${primaryLang !== 'English' ? `. Titles should be in ${primaryLang} or blend ${primaryLang} and English naturally.` : ''}`;
+  // Kept out of the brief the editor sees: it's a nudge for the first draft only.
+  const openingNote = narrative
+    ? ''
+    : `\n\nIf it suits the topic, open ${pickOpening()}.`;
 
-  const chordsSys = `You are a music theorist. Suggest chord progressions that real musicians use. Respond in EXACTLY the format requested — nothing else.`;
-  const chordsUsr = `Chord progression for:
-Genre: ${genre || 'Unspecified'}
+  const briefStructure = structure || 'Verse / Chorus / Verse / Chorus / Bridge / Chorus';
+
+  try {
+    // 1. Draft
+    const draftMsg = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: 3000,
+      system: lyricsSys,
+      messages: [{ role: 'user', content: lyricsUsr + openingNote }]
+    }, { timeout: 50000 });
+    const draft = draftMsg.content[0].text.trim();
+
+    // 2. Edit. If it's slow, fails or comes back broken, the draft still goes out.
+    let lyrics = draft;
+    const editTime = EDIT_DEADLINE_MS - (Date.now() - startedAt);
+    if (editTime >= MIN_EDIT_MS) {
+      try {
+        const editMsg = await anthropic.messages.create({
+          model: MODEL,
+          max_tokens: 3500,
+          system: EDITOR_SYSTEM,
+          messages: [{ role: 'user', content: editorPrompt(lyricsUsr, draft) }]
+        }, { timeout: editTime, maxRetries: 0 });
+        const edited = readEdit(editMsg.content[0]?.text, draft);
+        if (edited) lyrics = edited;
+        else console.warn('[generate] edit was incomplete, keeping the draft');
+      } catch (e) {
+        console.warn('[generate] edit skipped:', e.message);
+      }
+    } else {
+      console.warn('[generate] no time left to edit, keeping the draft');
+    }
+
+    // 3. Titles and chords, from the finished song. Nice to have: a failure here
+    // must not cost the customer the lyrics.
+    const extrasTime = { timeout: Math.max(5000, TOTAL_MS - (Date.now() - startedAt)), maxRetries: 0 };
+    const [titlesMsg, chordsMsg] = await Promise.all([
+      anthropic.messages.create({
+        model: MODEL,
+        max_tokens: 200,
+        system: 'You title songs. Respond with ONLY a JSON array of exactly 3 title strings. No prose, no backticks, no markdown.',
+        messages: [{ role: 'user', content: `Suggest 3 titles for this ${genreDisplay} song. Make the first one the hook as a listener would remember it. The others can come from a striking detail in the lyrics. Keep them short and use the language of the lyrics.\n\n${lyrics}` }]
+      }, extrasTime).catch(e => { console.warn('[generate] titles failed:', e.message); return null; }),
+      anthropic.messages.create({
+        model: MODEL,
+        max_tokens: 400,
+        system: 'You are a music theorist. Suggest chord progressions that real musicians use. Respond in EXACTLY the format requested, nothing else.',
+        messages: [{ role: 'user', content: `Chord progression for this song. Fit the chords to what each section is saying, and make the chorus lift.
+
+Genre: ${genreDisplay}
 Mood: ${moodStr}
 Tempo: ${tempo || 'Mid tempo'}
-Structure: ${structure || 'Verse / Chorus / Verse / Chorus / Bridge / Chorus'}
+Structure: ${briefStructure}
+
+Lyrics:
+${lyrics}
 
 Respond EXACTLY:
 KEY: [key]
 STRUMMING: [pattern]
 
 [section]: [chords with em dashes]
-(one line per section)`;
-
-  try {
-    // Run all three Anthropic calls in parallel
-    const [lyricsMsg, titlesMsg, chordsMsg] = await Promise.all([
-      anthropic.messages.create({
-        model: MODEL,
-        max_tokens: 2200,
-        system: lyricsSys,
-        messages: [{ role: 'user', content: lyricsUsr }]
-      }),
-      anthropic.messages.create({
-        model: MODEL,
-        max_tokens: 200,
-        system: titlesSys,
-        messages: [{ role: 'user', content: titlesUsr }]
-      }),
-      anthropic.messages.create({
-        model: MODEL,
-        max_tokens: 400,
-        system: chordsSys,
-        messages: [{ role: 'user', content: chordsUsr }]
-      })
+(one line per section)` }]
+      }, extrasTime).catch(e => { console.warn('[generate] chords failed:', e.message); return null; })
     ]);
 
-    const lyrics = lyricsMsg.content[0].text;
-    const chordsRaw = chordsMsg.content[0].text;
+    const chordsRaw = chordsMsg?.content[0]?.text || '';
 
     // Parse titles
     let titles = [];
     try {
-      const raw = titlesMsg.content[0].text;
-      const m = raw.match(/\[[\s\S]*?\]/);
+      const m = titlesMsg.content[0].text.match(/\[[\s\S]*?\]/);
       if (m) titles = JSON.parse(m[0]);
     } catch { /* titles optional */ }
 

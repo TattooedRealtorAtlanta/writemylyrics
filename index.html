@@ -1531,6 +1531,11 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
         </div>
 
         <div class="field">
+          <label class="field-label" for="detail" data-i18n="studio.detail">One real detail (optional)</label>
+          <textarea id="detail" rows="2" maxlength="500" data-i18n-placeholder="studio.detail_ph" placeholder="Something only you would know. What they always said, the car, the street, what was on the table."></textarea>
+        </div>
+
+        <div class="field">
           <label class="field-label">Genre <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0;font-size:10px">(pick up to 3)</span> <button class="field-tip" data-tip="Pick up to 3 genres. When multiple are selected the AI blends them together.">?</button></label>
           <div class="genre-grid" id="genreGrid">
             <button class="pick-btn" data-v="Country">Country</button>
@@ -1881,7 +1886,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
             <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
           </div>
           <div class="load-msg" id="loadMsg">Finding the words...</div>
-          <div class="load-sub">Writing your song...</div>
+          <div class="load-sub">Writing your song, then going back over it. This can take up to a minute.</div>
         </div>
 
         <div id="outContent" style="display:none">
@@ -3397,6 +3402,7 @@ function escHtml(str) {
 const I18N = {
   en: {
     'nav.signin':'Sign In','nav.start_free':'Start Free','nav.gallery':'🔥 Gallery','nav.signout':'Sign Out',
+    'studio.detail':'One real detail (optional)','studio.detail_ph':'Something only you would know. What they always said, the car, the street, what was on the table.',
     'studio.title':'AI Lyrics Studio','studio.topic':'Topic / Concept',
     'studio.topic_ph':'What is this song about? A person, a feeling, a moment — describe it in your own words.',
     'studio.genre':'Genre','studio.mood':'Mood','studio.mood_sub':'(select multiple)',
@@ -3438,6 +3444,7 @@ const I18N = {
   },
   es: {
     'nav.signin':'Iniciar sesión','nav.start_free':'Empezar gratis','nav.gallery':'🔥 Galería','nav.signout':'Cerrar sesión',
+    'studio.detail':'Un detalle real (opcional)','studio.detail_ph':'Algo que solo tú sabrías. Lo que siempre decía, el coche, la calle, lo que había en la mesa.',
     'studio.title':'Estudio de letras AI','studio.topic':'Tema / Concepto',
     'studio.topic_ph':'¿De qué trata esta canción? Una persona, un sentimiento, un momento — descríbelo con tus palabras.',
     'studio.genre':'Género','studio.mood':'Estado de ánimo','studio.mood_sub':'(seleccionar varios)',
@@ -3479,6 +3486,7 @@ const I18N = {
   },
   pt: {
     'nav.signin':'Entrar','nav.start_free':'Começar grátis','nav.gallery':'🔥 Galeria','nav.signout':'Sair',
+    'studio.detail':'Um detalhe real (opcional)','studio.detail_ph':'Algo que só você saberia. O que a pessoa sempre dizia, o carro, a rua, o que estava na mesa.',
     'studio.title':'Estúdio de letras AI','studio.topic':'Tema / Conceito',
     'studio.topic_ph':'Sobre o que é esta música? Uma pessoa, um sentimento, um momento — descreva com suas palavras.',
     'studio.genre':'Gênero','studio.mood':'Humor','studio.mood_sub':'(selecione vários)',
@@ -3520,6 +3528,7 @@ const I18N = {
   },
   fr: {
     'nav.signin':'Connexion','nav.start_free':'Commencer gratuitement','nav.gallery':'🔥 Galerie','nav.signout':'Déconnexion',
+    'studio.detail':'Un détail réel (facultatif)','studio.detail_ph':'Quelque chose que vous seul savez. Ce que la personne disait toujours, la voiture, la rue, ce qu\'il y avait sur la table.',
     'studio.title':'Studio de paroles AI','studio.topic':'Sujet / Concept',
     'studio.topic_ph':'De quoi parle cette chanson ? Une personne, une émotion, un moment — décrivez-le avec vos mots.',
     'studio.genre':'Genre','studio.mood':'Ambiance','studio.mood_sub':'(sélection multiple)',
@@ -3561,6 +3570,7 @@ const I18N = {
   },
   de: {
     'nav.signin':'Anmelden','nav.start_free':'Kostenlos starten','nav.gallery':'🔥 Galerie','nav.signout':'Abmelden',
+    'studio.detail':'Ein echtes Detail (optional)','studio.detail_ph':'Etwas, das nur du weißt. Was die Person immer sagte, das Auto, die Straße, was auf dem Tisch stand.',
     'studio.title':'AI Lyrics Studio','studio.topic':'Thema / Konzept',
     'studio.topic_ph':'Worum geht es in diesem Song? Eine Person, ein Gefühl, ein Moment — beschreibe es mit eigenen Worten.',
     'studio.genre':'Genre','studio.mood':'Stimmung','studio.mood_sub':'(mehrere auswählen)',
@@ -3602,6 +3612,7 @@ const I18N = {
   },
   ja: {
     'nav.signin':'ログイン','nav.start_free':'無料で始める','nav.gallery':'🔥 ギャラリー','nav.signout':'ログアウト',
+    'studio.detail':'本当にあった細部（任意）','studio.detail_ph':'あなただけが知っていること。口ぐせ、車、通り、テーブルの上にあったもの。',
     'studio.title':'AI 作詞スタジオ','studio.topic':'テーマ / コンセプト',
     'studio.topic_ph':'この曲は何について？人物、感情、瞬間 — 自分の言葉で説明してください。',
     'studio.genre':'ジャンル','studio.mood':'ムード','studio.mood_sub':'（複数選択可）',
