@@ -105,7 +105,7 @@ async function sendWelcomeEmail(toEmail, name) {
       <li>Hit <strong style="color:#c9943a">Write This Song</strong></li>
     </ol>
     <p style="margin:0 0 16px">That's it. You get complete lyrics in about 20 seconds — verse, chorus, bridge, chord progressions, everything.</p>
-    <p style="margin:0 0 0">You've got 5 free songs this month. Make them count.</p>
+    <p style="margin:0 0 0">You've got 3 free songs this month. Make them count.</p>
     ${ctaButton('Write Your First Song →', APP_URL)}
     <p style="margin:32px 0 0;color:#a09ab8">— Scott<br><span style="font-size:13px;color:#6b6480">Founder, WriteMyLyrics</span></p>
   `);
@@ -155,7 +155,7 @@ async function sendDay3Email(toEmail, name) {
       "A song about leaving something behind"
     </p>
     <p style="margin:0 0 16px">Pick any genre, hit <strong style="color:#c9943a">Write This Song</strong>. Full lyrics in about 20 seconds. See how it feels.</p>
-    <p style="margin:0 0 0">You've still got your 5 free songs.</p>
+    <p style="margin:0 0 0">You've still got your 3 free songs.</p>
     ${ctaButton('Write Your First Song →', APP_URL)}
     <p style="margin:32px 0 0;color:#a09ab8">— Scott<br><span style="font-size:13px;color:#6b6480">Founder, WriteMyLyrics</span></p>
   `);
@@ -196,7 +196,7 @@ async function sendDay14Email(toEmail, name) {
   const html = emailWrapper(`
     <p style="margin:0 0 16px;font-size:17px;font-weight:600;color:#f0edf8">Hey ${firstName},</p>
     <p style="margin:0 0 16px">Two weeks since you signed up. Quick check-in.</p>
-    <p style="margin:0 0 16px">If you've been bumping into the 5-song limit, <strong style="color:#f0edf8">Pro</strong> removes it entirely: unlimited songs, Karaoke Mode, Quick Refine, shareable links, and a commercial use license.</p>
+    <p style="margin:0 0 16px">If you've been bumping into the 3-song limit, <strong style="color:#f0edf8">Pro</strong> removes it entirely: unlimited songs, Karaoke Mode, Quick Refine, shareable links, and a commercial use license.</p>
     <p style="margin:0 0 16px">If you haven't written much yet — no judgment. The tool is here whenever you're ready.</p>
     <p style="margin:0 0 0">Pro is $15/month. No contract.</p>
     ${ctaButton('Upgrade to Pro →', `${APP_URL}/pricing`)}

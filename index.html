@@ -1043,7 +1043,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
       <span class="hero-highlight-pill">🎧 One-Click Suno Export</span>
       <span class="hero-highlight-pill">📱 TikTok Hook Generator</span>
     </div>
-    <p class="hero-note">5 free songs per month. No credit card required.</p>
+    <p class="hero-note">3 free songs per month. No credit card required.</p>
   </div>
 
   <div class="demo-preview">
@@ -2401,7 +2401,7 @@ const APP = {
   profile: null,
   plan: 'free',
   usage: 0,
-  limit: 5,
+  limit: 3,
   genre: '',
   moods: [],
   tempo: 'Mid tempo',
@@ -3345,7 +3345,7 @@ function closeShareDropdown() {
 
 function showPricing() {
   // Update pricing page CTAs to reflect current plan state
-  const plan = APP.plan || 'free';
+  const plan = APP.user ? (APP.plan || 'free') : 'signed-out';
   const freeBtn = document.getElementById('pricingFreeBtn');
   const proBtn = document.getElementById('pricingProBtn');
   const freeCard = document.getElementById('pricingFreeCard');
@@ -3365,7 +3365,7 @@ function showPricing() {
   } else {
     // Logged out
     if (freeBtn) { freeBtn.textContent = 'Get Started Free'; freeBtn.disabled = false; freeBtn.style.opacity = ''; freeBtn.style.cursor = ''; freeBtn.onclick = () => showAuthTab('signup'); }
-    if (proBtn)  { proBtn.textContent = 'Start Pro — $15/mo'; proBtn.disabled = false; proBtn.style.opacity = ''; proBtn.style.cursor = ''; proBtn.onclick = () => showAuthTab('signup'); }
+    if (proBtn)  { proBtn.textContent = `Try Pro free for ${TRIAL_DAYS} days`; proBtn.disabled = false; proBtn.style.opacity = ''; proBtn.style.cursor = ''; proBtn.onclick = () => showAuthTab('signup'); }
   }
   applyTrialCopy();
   showPage('pricing');
