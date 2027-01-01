@@ -7,6 +7,13 @@ const PLAN_FROM_PRICE = {
   [process.env.STRIPE_UNLIMITED_PRICE_ID]: 'unlimited'
 };
 
+// supabase-js returns errors instead of throwing them. Throw, so the handler
+// answers 500 and Stripe retries the event instead of dropping it.
+function check({ data, error }, what) {
+  if (error) throw new Error(`${what}: ${error.message}`);
+  return data;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -40,14 +47,26 @@ module.exports = async function handler(req, res) {
       case 'checkout.session.completed': {
         const session = event.data.object;
         const { supabase_id, plan } = session.metadata || {};
-        if (supabase_id && plan) {
-          await supabase
+        if (supabase_id && plan && session.subscription) {
+          // A retry can arrive hours later, so go by what the subscription is
+          // now. Otherwise a late retry could hand Pro back after a cancel.
+          const sub = await stripe.subscriptions.retrieve(session.subscription);
+          if (['canceled', 'incomplete_expired', 'unpaid'].includes(sub.status)) break;
+
+          const update = { stripe_subscription_id: sub.id };
+          // Still 'incomplete' means payment is pending: link it now, and
+          // customer.subscription.updated turns on Pro once it's paid.
+          if (['active', 'trialing', 'past_due'].includes(sub.status)) update.plan = plan;
+
+          const rows = check(await supabase
             .from('profiles')
-            .update({
-              plan,
-              stripe_subscription_id: session.subscription
-            })
-            .eq('id', supabase_id);
+            .update(update)
+            .eq('id', supabase_id)
+            .select('id'), 'Upgrade after checkout failed');
+          if (!rows.length) {
+            // Retrying won't help: the account is gone.
+            console.error('Paid checkout has no matching account:', session.id);
+          }
         }
         break;
       }
@@ -58,18 +77,18 @@ module.exports = async function handler(req, res) {
         const priceId = sub.items?.data?.[0]?.price?.id;
         const newPlan = PLAN_FROM_PRICE[priceId];
         if (newPlan && ['active', 'trialing'].includes(sub.status)) {
-          await supabase
+          check(await supabase
             .from('profiles')
             .update({ plan: newPlan })
-            .eq('stripe_subscription_id', sub.id);
+            .eq('stripe_subscription_id', sub.id), 'Plan update failed');
         } else if (['unpaid', 'canceled', 'incomplete_expired'].includes(sub.status)) {
           // Renewal failed and Stripe gave up retrying: stop giving Pro away.
           // past_due is left alone on purpose so a card that is retried and
           // succeeds doesn't bounce the customer to Free in between.
-          await supabase
+          check(await supabase
             .from('profiles')
             .update({ plan: 'free' })
-            .eq('stripe_subscription_id', sub.id);
+            .eq('stripe_subscription_id', sub.id), 'Downgrade failed');
         }
         break;
       }
@@ -77,17 +96,10 @@ module.exports = async function handler(req, res) {
       case 'customer.subscription.deleted': {
         // Subscription cancelled — downgrade to free
         const sub = event.data.object;
-        const { data: rows } = await supabase
+        check(await supabase
           .from('profiles')
-          .select('id')
-          .eq('stripe_subscription_id', sub.id);
-
-        if (rows?.length) {
-          await supabase
-            .from('profiles')
-            .update({ plan: 'free', stripe_subscription_id: null })
-            .eq('stripe_subscription_id', sub.id);
-        }
+          .update({ plan: 'free', stripe_subscription_id: null })
+          .eq('stripe_subscription_id', sub.id), 'Downgrade after cancel failed');
         break;
       }
 

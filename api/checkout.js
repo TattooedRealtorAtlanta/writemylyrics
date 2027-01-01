@@ -73,10 +73,16 @@ module.exports = async function handler(req, res) {
       metadata: { supabase_id: user.id }
     });
     customerId = customer.id;
-    await supabase
+    const { error: saveErr } = await supabase
       .from('profiles')
       .update({ stripe_customer_id: customerId })
       .eq('id', user.id);
+    if (saveErr) {
+      // An unsaved customer would get a second one next time, and the
+      // existing-subscription check below would miss the first.
+      console.error('Saving Stripe customer failed:', saveErr.message);
+      return res.status(503).json({ error: 'Could not start checkout. Please try again in a minute.' });
+    }
   }
 
   // Never sell a second subscription to someone who already has one. If the
@@ -84,6 +90,15 @@ module.exports = async function handler(req, res) {
   // and the customer pays again (this double-charged our first subscriber on
   // 2026-12-13). Instead, repair the profile from Stripe and tell the client.
   try {
+    // Close older unfinished checkouts first, so two open tabs can't both be
+    // paid. Must run before the subscription check: if one is paid right now,
+    // either expiring it fails (and we stop) or the check below sees it.
+    for await (const open of stripe.checkout.sessions.list({
+      customer: customerId, status: 'open', limit: 100
+    })) {
+      await stripe.checkout.sessions.expire(open.id);
+    }
+
     const existing = await stripe.subscriptions.list({
       customer: customerId,
       status: 'all',
