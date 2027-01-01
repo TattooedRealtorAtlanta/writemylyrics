@@ -214,6 +214,7 @@ async function generate() {
 
 // ── RENDER ──
 function renderLyrics(text) {
+  setMobileSong(true);
   stopLoader();
   APP.busy = false;
 
@@ -457,7 +458,25 @@ function updateChordDisplay() {
 }
 
 // ── UI HELPERS ──
+// Phones show either the form or the song. No effect on wider screens.
+function setMobileSong(on) {
+  const layout = document.querySelector('.app-layout');
+  layout.classList.toggle('show-song', on);
+  layout.classList.toggle('has-song', !!APP.lyrics);
+  document.getElementById('sbSong').classList.toggle('active', on);
+  if (on) {
+    document.getElementById('sbStudio').classList.remove('active');
+    document.getElementById('sbHistory').classList.remove('active');
+  } else if (document.getElementById('historyPanel').classList.contains('active')) {
+    document.getElementById('sbHistory').classList.add('active');
+  } else {
+    document.getElementById('sbStudio').classList.add('active');
+  }
+}
+
 function setLoading(on) {
+  setMobileSong(on);
+  if (on) document.getElementById('rpScroll').scrollTop = 0;
   document.getElementById('emptyState').style.display = on ? 'none' : 'flex';
   document.getElementById('loadState').classList.toggle('on', on);
   document.getElementById('outContent').style.display = 'none';
@@ -487,6 +506,7 @@ function stopLoader() { clearInterval(loadTick); }
 
 function startOver() {
   APP.lyrics = '';
+  setMobileSong(false);
   APP.originalLyrics = '';
   APP.currentSongId = null;
   closeShareDropdown();
@@ -1491,6 +1511,7 @@ function showView(v) {
     gaPageView('Studio', '/studio');
     gaEvent('view_studio');
   }
+  setMobileSong(false);
 }
 
 // ── HISTORY ──

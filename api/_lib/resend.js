@@ -319,7 +319,24 @@ async function sendTrialCardUsedEmail(toEmail, name, { price, key }) {
   }, key);
 }
 
+// ── PASSWORD RESET ───────────────────────────────────────────────────────────
+async function sendPasswordResetEmail(toEmail, name, code) {
+  const firstName = esc((name || '').split(' ')[0] || 'there');
+  return resendRequest('/emails', {
+    from: FROM,
+    to: [toEmail],
+    subject: 'Reset your WriteMyLyrics password',
+    html: emailWrapper(`
+    <p style="margin:0 0 16px;font-size:17px;font-weight:600;color:#f0edf8">Hey ${firstName},</p>
+    <p style="margin:0 0 16px">Use the button below to choose a new password. The link works once and expires soon.</p>
+    <p style="margin:0 0 16px">If you didn't ask for this, ignore this email. Your password stays the same.</p>
+    ${ctaButton('Choose a new password', `https://www.writemylyrics.ai/#reset=${encodeURIComponent(code)}`)}
+  `),
+  });
+}
+
 module.exports = {
+  sendPasswordResetEmail,
   billingDate,
   sendTrialStartEmail,
   sendTrialReminderEmail,

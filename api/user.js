@@ -1,6 +1,6 @@
 const Stripe = require('stripe');
 const { supabase, songAllowance, getUser, getProfile } = require('./_lib/supabase');
-const { sendWelcomeEmail, scheduleNudgeEmail, sendDay3Email, sendDay7Email, sendDay14Email, sendTrialReminderEmail } = require('./_lib/resend');
+const { sendWelcomeEmail, scheduleNudgeEmail, sendDay3Email, sendDay7Email, sendDay14Email, sendTrialReminderEmail, sendPasswordResetEmail } = require('./_lib/resend');
 
 const NURTURE_BATCH = 50; // max users to email per cron run per tier
 
@@ -188,6 +188,43 @@ async function cancelBilling(userId) {
   }
 }
 
+/**
+ * Email a password reset link. Always answers the same way, so it can't be used
+ * to find out which emails have accounts.
+ */
+async function handleReset(req, res) {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!email || email.length > 254 || !email.includes('@')) {
+    return res.status(400).json({ error: 'Please enter your email.' });
+  }
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('id, name')
+    .eq('email', email)
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    console.error('[reset] lookup failed:', error.message);
+    return res.status(503).json({ error: 'Please try again in a minute.' });
+  }
+  if (profile) {
+    try {
+      // One every 2 minutes, so nobody can flood someone's inbox.
+      const { data: found } = await supabase.auth.admin.getUserById(profile.id);
+      const last = Date.parse(found?.user?.recovery_sent_at || '') || 0;
+      if (Date.now() - last > 2 * 60 * 1000) {
+        const { data, error: linkErr } = await supabase.auth.admin.generateLink({ type: 'recovery', email });
+        if (linkErr) throw linkErr;
+        const sent = await sendPasswordResetEmail(email, profile.name, data.properties.hashed_token);
+        if (!sent?.id) console.error('[reset] email was not accepted');
+      }
+    } catch (e) {
+      console.error('[reset]', e.message);
+    }
+  }
+  return res.status(200).json({ ok: true });
+}
+
 module.exports = async function handler(req, res) {
   // ── CRON: GET /api/user?action=nurture ──────────────────────────────────
   // Invoked daily by Vercel Cron. Requires CRON_SECRET env var set in Vercel dashboard.
@@ -199,6 +236,9 @@ module.exports = async function handler(req, res) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
     return handleNurtureCron(res);
+  }
+  if (req.method === 'POST' && urlObj.searchParams.get('action') === 'reset') {
+    return handleReset(req, res);
   }
 
   const user = await getUser(req);

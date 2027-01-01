@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WriteMyLyrics — AI Songwriting Studio</title>
+<script>
+  // Password reset link. Take the code out of the address before any analytics
+  // script below can record it.
+  if (location.hash.indexOf('#reset=') === 0) {
+    window.__resetCode = location.hash.slice(7);
+    history.replaceState(null, '', location.pathname);
+  }
+</script>
 <link rel="canonical" href="https://www.writemylyrics.ai/">
 <meta name="description" content="Write professional song lyrics in seconds with AI. Generate verses, choruses, bridges and complete songs in any genre. Free to start.">
 <!-- Google Analytics 4 — replace G-Y4L6QEENCL with your Measurement ID -->
@@ -220,6 +228,9 @@ footer{padding:40px;border-top:1px solid var(--border);display:flex;align-items:
 .auth-divider span{background:var(--surface);position:relative;padding:0 12px}
 .auth-error{background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.3);border-radius:6px;padding:10px 14px;font-size:13px;color:#e08080;margin-bottom:16px;display:none}
 .auth-error.on{display:block}
+.auth-note{font-size:14px;color:var(--text2);line-height:1.6;margin-top:16px}
+.auth-note:empty{display:none}
+.auth-text-btn{display:block;width:100%;background:none;border:none;color:var(--gold);font-family:'DM Sans',sans-serif;font-size:14px;padding:12px;margin-top:8px;cursor:pointer;text-decoration:underline}
 .plan-select{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
 .plan-opt{border:1px solid var(--border);border-radius:8px;padding:14px;cursor:pointer;transition:all .2s;text-align:center}
 .plan-opt:hover{border-color:var(--gold-border)}
@@ -978,6 +989,68 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
   .wizard-card{padding:32px 20px 28px}
   .wizard-headline{font-size:26px}
 }
+
+/* ══════════════════════════════════════
+   PHONES AND SMALL TABLETS: one panel at a time. The form, history or the song fills the
+   screen, and the sidebar becomes a bar along the bottom.
+   .show-song is set by setMobileSong() in studio.js.
+══════════════════════════════════════ */
+.nav-menu-btn,.sb-mobile{display:none!important}
+.nav-studio-link{display:none}
+.nav-menu-signin{display:none!important}
+nav.signed-in .nav-studio-link{display:inline-block}
+@media(max-width:900px){
+  nav{padding:0 14px}
+  .nav-logo{font-size:20px}
+  .nav-right{gap:6px}
+  .nav-link,.nav-cta{white-space:nowrap}
+  .nav-right .nav-link{padding:6px}
+  .nav-cta{padding:8px 12px;font-size:13px}
+  .lang-btn{padding:4px 6px}
+  .nav-plan-badge,.nav-signout{display:none}
+  .nav-menu-btn{display:block!important;background:none;border:none;color:var(--text);font-size:22px;line-height:1;padding:8px 4px;cursor:pointer;order:3}
+  .nav-right{margin-left:auto;min-width:0}
+  .nav-logo,.nav-menu-btn,.lang-selector{flex-shrink:0}
+  .nav-cta{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  /* Other languages have longer labels: sign-in moves into the menu */
+  nav.long-labels #navSignInBtn{display:none}
+  nav:not(.signed-in) .nav-menu-signin{display:block!important}
+  .nav-center{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:8px}
+  .nav-center.open{display:flex}
+  .nav-center .nav-gallery-link,.nav-center .nav-link{text-align:left;padding:14px 12px;font-size:16px}
+
+  .app-layout{flex-direction:column;height:calc(100vh - 64px);height:calc(100dvh - 64px)}
+  .left-panel,.history-panel,.right-panel{flex:1;min-height:0;width:100%;min-width:0;border-right:none}
+  .right-panel{display:none}
+  .app-layout.show-song .right-panel{display:flex}
+  .app-layout.show-song .left-panel,.app-layout.show-song .history-panel{display:none!important}
+  #genBtn{display:block!important}
+
+  .sidebar{order:9;width:100%;flex-direction:row;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-right:none;border-top:1px solid var(--border)}
+  .sidebar .sb-icon{margin:0}
+  .sb-divider,.sb-spacer{display:none}
+  .sb-mobile{display:flex!important}
+  #sbSong{display:none!important}
+  .app-layout.has-song #sbSong{display:flex!important}
+
+  .rp-head{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px}
+  .rp-actions{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .rp-actions .act-btn{flex-shrink:0;padding:9px 13px}
+  .share-dropdown{position:fixed;top:auto;right:12px;bottom:76px}
+  .rp-scroll{padding:18px 14px}
+  .notebook{padding:28px 18px 32px 44px}
+  .notebook::after{left:32px}
+  .loading-state{padding:30px 20px;text-align:center}
+
+  .auth-wrap{padding:84px 16px 32px!important}
+  .auth-card{padding:28px 20px}
+  .feedback-fab{display:none!important}
+  .toast{left:14px;right:14px;bottom:76px}
+  /* iPhones zoom the whole page when a smaller field is tapped */
+  textarea,input[type=text],input[type=number],input[type=email],select,.form-input{font-size:16px}
+}
+@media(max-width:350px){.lang-selector{display:none}}
+
 /* Session fork modal */
 .fork-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:600;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .fork-modal-bg.on{display:flex}
@@ -1003,9 +1076,12 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
 <!-- ── NAV ── -->
 <nav>
   <div class="nav-logo" onclick="showPage('landing')">Write<span>My</span>Lyrics</div>
-  <div class="nav-center">
+  <button class="nav-menu-btn" id="navMenuBtn" aria-label="Menu" aria-expanded="false" onclick="toggleNavMenu()">☰</button>
+  <div class="nav-center" id="navCenter">
+    <button class="nav-gallery-link nav-studio-link" onclick="showPage('app');showView('studio')">✍️ Studio</button>
     <button class="nav-gallery-link" id="navGalleryBtn" onclick="showGallery()" data-i18n="nav.gallery">🔥 Gallery</button>
     <a href="/how-to" class="nav-link nav-howto-link" style="text-decoration:none">How-To</a>
+    <button class="nav-gallery-link nav-menu-signin" onclick="showAuthTab('signin')" data-i18n="nav.signin">Sign In</button>
   </div>
   <div class="nav-right" id="navRight">
     <div class="lang-selector" id="langSelector">
@@ -1307,7 +1383,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
     <div class="cta-glow"></div>
     <div class="section-tag">Ready?</div>
     <h2 class="section-h" style="margin-bottom:20px">Your song is waiting.</h2>
-    <p style="color:var(--text2);font-size:16px;margin-bottom:36px;max-width:400px;margin-left:auto;margin-right:auto">Join thousands of songwriters, musicians, and creators using AI to unlock their best work.</p>
+    <p style="color:var(--text2);font-size:16px;margin-bottom:36px;max-width:400px;margin-left:auto;margin-right:auto">Tell us what it's about and get full lyrics in under a minute. Your first 3 songs are free.</p>
     <button class="btn-primary" onclick="showAuthTab('signup')">Write My First Song — Free</button>
   </div>
 
@@ -1325,7 +1401,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
      AUTH PAGE
 ══════════════════════════════════════ -->
 <div class="page" id="page-auth">
-  <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px">
+  <div class="auth-wrap" style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px">
     <div class="auth-card">
       <div class="auth-logo">Write<span>My</span>Lyrics</div>
       <div class="auth-sub" id="authSubText">Sign in to your account</div>
@@ -1348,6 +1424,7 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
           <input type="password" class="form-input" id="si-password" placeholder="••••••••">
         </div>
         <button class="form-btn" id="signinBtn" onclick="signIn()">Sign In</button>
+        <button class="auth-text-btn" onclick="switchTab('forgot')">Forgot your password?</button>
         <div class="auth-divider"><span>Don't have an account?</span></div>
         <button class="form-btn" style="background:var(--surface3);color:var(--text);border:1px solid var(--border)" onclick="switchTab('signup')">Create Free Account</button>
       </div>
@@ -1369,6 +1446,27 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
         <button class="form-btn" id="signupBtn" onclick="signUp()">Create Account</button>
         <div class="auth-divider"><span>Already have an account?</span></div>
         <button class="form-btn" style="background:var(--surface3);color:var(--text);border:1px solid var(--border)" onclick="switchTab('signin')">Sign In</button>
+      </div>
+
+      <!-- Ask for a reset link -->
+      <div id="forgot-form" style="display:none">
+        <div class="form-group">
+          <label class="form-label" for="fp-email">Email</label>
+          <input type="email" class="form-input" id="fp-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <button class="form-btn" id="forgotBtn" onclick="requestReset()">Email me a reset link</button>
+        <p class="auth-note" id="forgotDone" role="status"></p>
+        <button class="auth-text-btn" onclick="switchTab('signin')">Back to sign in</button>
+      </div>
+
+      <!-- Set a new password, from the emailed link -->
+      <div id="newpass-form" style="display:none">
+        <div class="form-group">
+          <label class="form-label" for="np-password">New password</label>
+          <input type="password" class="form-input" id="np-password" placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <button class="form-btn" id="newpassBtn" onclick="saveNewPassword()">Save password</button>
+        <button class="auth-text-btn" onclick="switchTab('forgot')">Send me a new link</button>
       </div>
     </div>
   </div>
@@ -1497,9 +1595,11 @@ select.status-sel option{background:var(--surface3);color:var(--text);text-trans
     <!-- Sidebar -->
     <div class="sidebar">
       <div class="sb-icon active" id="sbStudio" title="Studio" onclick="showView('studio')">✍️</div>
+      <div class="sb-icon sb-mobile" id="sbSong" title="Your song" onclick="setMobileSong(true)">🎵</div>
       <div class="sb-icon" id="sbHistory" title="History" onclick="showView('history')">🕐</div>
       <div class="sb-divider"></div>
       <div class="sb-spacer"></div>
+      <div class="sb-icon sb-mobile" title="Feedback" onclick="openFeedbackModal()">💬</div>
       <div class="sb-icon" title="Settings" onclick="openSettings()">⚙️</div>
       <div class="sb-avatar" id="sbAvatar" onclick="showLogout()" title="Account">S</div>
     </div>
@@ -2402,6 +2502,8 @@ try {
 
 // ── STATE ──
 const APP = {
+  resetCode: window.__resetCode || null,
+  resetting: !!window.__resetCode,
   user: null,
   profile: null,
   plan: 'free',
@@ -2912,10 +3014,18 @@ function showAuthTab(tab) {
 function switchTab(tab) {
   document.getElementById('signin-form').style.display = tab === 'signin' ? 'block' : 'none';
   document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('forgot-form').style.display = tab === 'forgot' ? 'block' : 'none';
+  document.getElementById('newpass-form').style.display = tab === 'newpass' ? 'block' : 'none';
+  document.querySelector('.auth-tabs').style.display = tab === 'signin' || tab === 'signup' ? '' : 'none';
+  if (tab === 'forgot') {
+    document.getElementById('fp-email').value = document.getElementById('si-email').value.trim();
+    document.getElementById('forgotDone').textContent = '';
+  }
   document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
   document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
   document.getElementById('authSubText').textContent =
-    tab === 'signin' ? 'Sign in to your account' : 'Create your free account';
+    { signin: 'Sign in to your account', signup: 'Create your free account',
+      forgot: 'Reset your password', newpass: 'Choose a new password' }[tab];
   hideError();
 }
 
@@ -3000,6 +3110,64 @@ async function signUp() {
     switchTab('signin');
     toast('Account created! Check your email to confirm it, then sign in.');
   }
+}
+
+// ── PASSWORD RESET ──
+async function requestReset() {
+  const email = document.getElementById('fp-email').value.trim().toLowerCase();
+  if (!email) return showError('Please enter your email.');
+  const btn = document.getElementById('forgotBtn');
+  btn.disabled = true;
+  hideError();
+  try {
+    const res = await fetch('/api/user?action=reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    if (!res.ok) throw new Error();
+    // Same message whether or not the account exists, so this can't be used to
+    // find out who has one.
+    document.getElementById('forgotDone').textContent =
+      'If that email has an account, a reset link is on its way. Check your spam folder too. If you ask again, wait 2 minutes first.';
+  } catch {
+    showError('Could not send the link. Please try again in a minute.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function saveNewPassword() {
+  const pass = document.getElementById('np-password').value;
+  if (pass.length < 6) return showError('Password must be at least 6 characters.');
+  const btn = document.getElementById('newpassBtn');
+  btn.disabled = true;
+  hideError();
+  try {
+    // The code only works once, so it's used here and not when the page opens:
+    // mail scanners open links too. Once it's used, a retry skips this step.
+    if (APP.resetCode) {
+      const { error } = await sb.auth.verifyOtp({ type: 'recovery', token_hash: APP.resetCode });
+      if (error) return showError('This link has expired or was already used. Send yourself a new one below.');
+      APP.resetCode = null;
+    }
+    const { error } = await sb.auth.updateUser({ password: pass });
+    if (error) return showError(error.message);
+    await sb.auth.signOut({ scope: 'others' }).catch(() => {});
+    APP.resetting = false;
+    const { data: { session } } = await sb.auth.getSession();
+    toast('Password saved. You\'re signed in.');
+    await loadProfile(session.user, session.access_token);
+  } catch (e) {
+    showError('Could not save your password. Please try again.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function toggleNavMenu(force) {
+  const open = document.getElementById('navCenter').classList.toggle('open', force);
+  document.getElementById('navMenuBtn').setAttribute('aria-expanded', String(open));
 }
 
 async function signIn() {
@@ -3106,6 +3274,7 @@ async function enterApp(profile) {
 }
 
 function setNavLoggedIn(plan) {
+  document.querySelector('nav').classList.add('signed-in');
   const label = APP.trialEndsAt ? 'Pro Trial' : plan === 'pro' ? 'Pro' : plan === 'unlimited' ? 'Pro' : 'Free Plan';
   const upgradeHtml = (plan === 'free')
     ? `<button class="nav-upgrade-btn" onclick="showPricing()">Upgrade to Pro</button>`
@@ -3131,6 +3300,7 @@ function setNavLoggedIn(plan) {
   if (fab) fab.classList.add('visible');
 }
 function setNavLoggedOut() {
+  document.querySelector('nav').classList.remove('signed-in');
   APP.trialEndsAt = null;
   applyTrialCopy();
   document.getElementById('navRight').innerHTML = `
@@ -3660,6 +3830,7 @@ function t(key) {
 }
 
 function applyI18n() {
+  document.querySelector('nav').classList.toggle('long-labels', (APP.uiLang || 'en') !== 'en');
   const lang = APP.uiLang || 'en';
   // data-i18n text content
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -3793,9 +3964,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     toast(justTrial ? 'Setting up your trial...' : 'Payment successful! Your plan has been upgraded.');
   }
 
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#navMenuBtn')) toggleNavMenu(false);
+  });
+
   // Restore session if exists
   const { data: { session } } = await sb.auth.getSession();
-  if (session?.user) {
+  if (window.__resetCode) {
+    showAuthTab('newpass');
+  } else if (session?.user) {
     try {
       await loadProfile(session.user, session.access_token);
       // Stripe's webhook can land a few seconds after the redirect back here.
@@ -3882,7 +4059,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Listen for auth changes (e.g. email confirm in another tab)
   let _profileLoading = false;
   sb.auth.onAuthStateChange(async (event, session) => {
-    if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
+    if (!APP.resetting && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
       if (!APP.user && !_profileLoading) {
         _profileLoading = true;
         try { await loadProfile(session.user, session.access_token); }
