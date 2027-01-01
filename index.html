@@ -377,6 +377,8 @@ select option{background:var(--surface3)}
 /* Upgrade modal */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:800;align-items:center;justify-content:center}
 .modal-bg.on{display:flex}
+/* Opens from inside Settings, which comes later in the page and would cover it. */
+#deleteAccountBg{z-index:850}
 .modal{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:480px;box-shadow:0 40px 80px rgba(0,0,0,.6)}
 .modal-h{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;margin-bottom:8px}
 .modal-p{font-size:14px;color:var(--text2);margin-bottom:12px;line-height:1.7}
