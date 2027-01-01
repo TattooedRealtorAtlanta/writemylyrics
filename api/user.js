@@ -1,3 +1,4 @@
+const Stripe = require('stripe');
 const { supabase, PLAN_LIMITS, getUser, getProfile } = require('./_lib/supabase');
 const { sendWelcomeEmail, scheduleNudgeEmail, sendDay3Email, sendDay7Email, sendDay14Email } = require('./_lib/resend');
 
@@ -88,6 +89,54 @@ async function handleNurtureCron(res) {
 
   console.log('[nurture cron] sent:', sent);
   return res.status(200).json({ ok: true, sent });
+}
+
+/**
+ * Cancel every Stripe subscription that could still bill this user.
+ * Throws if Stripe or the database can't confirm it, so the caller can stop
+ * before deleting the account.
+ */
+async function cancelBilling(userId) {
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('stripe_customer_id, stripe_subscription_id')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) throw new Error('Profile lookup failed: ' + error.message);
+
+  const customerId = profile?.stripe_customer_id;
+  const subscriptionId = profile?.stripe_subscription_id;
+  if (!customerId && !subscriptionId) return; // never went to checkout
+
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  const ended = ['canceled', 'incomplete_expired'];
+  const toCancel = new Set();
+
+  // Check Stripe itself, not just the saved ID: a customer can have a
+  // subscription the profile doesn't know about (see 2026-12-13 double charge).
+  if (customerId) {
+    // Close unfinished checkouts first so one can't be paid after deletion.
+    for await (const session of stripe.checkout.sessions.list({
+      customer: customerId, status: 'open', limit: 100
+    })) {
+      await stripe.checkout.sessions.expire(session.id);
+    }
+    for await (const sub of stripe.subscriptions.list({
+      customer: customerId, status: 'all', limit: 100
+    })) {
+      if (!ended.includes(sub.status)) toCancel.add(sub.id);
+    }
+  }
+
+  if (subscriptionId && !toCancel.has(subscriptionId)) {
+    const sub = await stripe.subscriptions.retrieve(subscriptionId);
+    if (!ended.includes(sub.status)) toCancel.add(sub.id);
+  }
+
+  for (const id of toCancel) {
+    await stripe.subscriptions.cancel(id);
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -275,6 +324,17 @@ module.exports = async function handler(req, res) {
 
   // ── DELETE: permanently delete account and all associated data ──────────
   if (req.method === 'DELETE') {
+    // Stop billing first. If that can't be confirmed, keep the account so
+    // nobody is charged for an account that no longer exists.
+    try {
+      await cancelBilling(user.id);
+    } catch (e) {
+      console.error('[/api/user DELETE] cancelBilling error:', e.message);
+      return res.status(503).json({
+        error: 'We could not cancel your subscription, so your account was not deleted. Please try again in a minute.'
+      });
+    }
+
     // supabase.auth.admin.deleteUser cascades through all foreign keys:
     // profiles, songs, song_versions, song_votes, song_cowriters, song_suggestions
     const { error } = await supabase.auth.admin.deleteUser(user.id);
